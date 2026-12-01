@@ -8,8 +8,7 @@ Member 2: COGTAS — Main Records Module
 
 Member 3: BARATA — Transaction Module
 
-===================================================================================================
-
+==============================================================
 ## Multi-Branch Inventory and Sales Management System for 7-Eleven Convenience Store in Ampayon, Butuan City
 
 ## Project Description
