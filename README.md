@@ -27,6 +27,18 @@ To address these potential operational challenges, the proponents aim to develop
 
 Developed using Laravel, MySQL, Laravel Breeze, Blade, Eloquent ORM, JavaScript, and Chart.js, the project demonstrates the practical application of modern web development and relational database management in a realistic retail business environment.
 
+## Security and Risk Management
+
+The Multi-Branch Inventory and Sales Management System adopts a Security-by-Design approach to protect sensitive operational records, employee information, inventory balances, sales transactions, and shift-based financial reconciliation.
+
+The system is designed around the principles of confidentiality, integrity, availability, accountability, least privilege, and separation of duties. Laravel Breeze authentication, secure password hashing, role-based authorization, branch-specific access restrictions, server-side validation, and protected application routes will be implemented to prevent unauthorized system access.
+
+To maintain financial and inventory integrity, the application will utilize normalized relational database structures, foreign key constraints, atomic database transactions, row locking, transaction validation, and controlled record voiding. Posted transactions and approved reconciliation records will be protected against unauthorized modification, while significant operational activities will be recorded through an append-only audit trail.
+
+The system will incorporate risk identification, assessment, mitigation, security testing, backup and recovery procedures, and incident response planning. Security considerations will be guided by OWASP application security recommendations and the applicable principles of Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012.
+
+These safeguards aim to support accurate inventory monitoring, transparent sales liquidation, operational accountability, reliable recordkeeping, and the protection of sensitive information within the proposed academic convenience store environment.
+
 ## Project Disclaimer
 
 This system is an independent academic prototype developed in partial fulfillment of the requirements for IT 110 GWLM1. It draws business inspiration from 7-Eleven convenience store operations and functional inspiration from CHEUJUTECH. It is not officially affiliated with, commissioned by, or endorsed by either organization. Demonstration records are simulated unless otherwise authorized.
