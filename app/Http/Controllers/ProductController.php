@@ -50,7 +50,7 @@ class ProductController extends Controller
     public function show(Request $request, Product $product)
     {
         $branchStocks = $product->branchStocks()
-            ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('branch_id', $request->user()->branch_id))
+            ->visibleTo($request->user())
             ->with('branch')
             ->orderBy('branch_id')
             ->get();

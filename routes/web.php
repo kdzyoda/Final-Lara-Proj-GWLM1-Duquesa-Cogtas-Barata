@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BranchStockController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +27,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::resource('suppliers', SupplierController::class)->except('index')->middleware('admin');
+
+    Route::get('/branch-stocks', [BranchStockController::class, 'index'])->name('branch-stocks.index');
+    Route::resource('branch-stocks', BranchStockController::class)
+        ->only(['create', 'store', 'edit', 'update'])->middleware('admin');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

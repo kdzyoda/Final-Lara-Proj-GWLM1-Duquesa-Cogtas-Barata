@@ -16,17 +16,18 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user()->load('branch');
+        $stockQuery = BranchStock::visibleTo($user);
 
         $stats = [
             'organizations' => Organization::count(),
             'products' => Product::count(),
-            'branch_stocks' => BranchStock::count(),
+            'branch_stocks' => $stockQuery->count(),
             'shifts' => Shift::count(),
             'transactions' => Transaction::count(),
             'audit_logs' => AuditLog::count(),
         ];
 
-        $branchStocks = BranchStock::with(['branch', 'product'])
+        $branchStocks = $stockQuery->with(['branch', 'product'])
             ->orderBy('branch_id')
             ->limit(10)
             ->get();
