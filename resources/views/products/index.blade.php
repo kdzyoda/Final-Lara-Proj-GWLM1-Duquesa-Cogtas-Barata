@@ -4,7 +4,9 @@
     </x-slot>
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('products.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">+ Add Product</a>
+        @can('delete-records')
+            <a href="{{ route('products.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">+ Add Product</a>
+        @endcan
 
         <form method="GET" action="{{ route('products.index') }}" class="flex gap-2 mb-4">
             <input type="text" name="search" value="{{ $search }}"
@@ -37,8 +39,8 @@
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('products.show', ['product' => $product] + request()->only('search', 'page')) }}"
                                    class="mr-3 text-indigo-600 hover:underline" aria-label="View {{ $product->name }}">View</a>
-                                <a href="{{ route('products.edit', $product) }}" class="text-indigo-600 hover:underline">Edit</a>
                                 @can('delete-records')
+                                    <a href="{{ route('products.edit', $product) }}" class="text-indigo-600 hover:underline">Edit</a>
                                     @include('products.delete')
                                 @endcan
                             </td>
