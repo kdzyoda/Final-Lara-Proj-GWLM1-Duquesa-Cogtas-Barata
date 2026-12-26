@@ -32,8 +32,11 @@
                             <td class="px-4 py-3">{{ $product->name }}</td>
                             <td class="px-4 py-3">{{ $product->category_name }}</td>
                             <td class="px-4 py-3 text-right">₱{{ number_format($product->selling_price, 2) }}</td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('products.edit', $product) }}" class="text-indigo-600 hover:underline">Edit</a>
+                                @can('delete-records')
+                                    @include('products.delete')
+                                @endcan
                             </td>
                         </tr>
                     @empty

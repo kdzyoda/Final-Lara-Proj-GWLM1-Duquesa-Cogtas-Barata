@@ -12,6 +12,7 @@ class ProductController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $products = Product::query()
+            ->withExists(['branchStocks', 'transactionItems'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->whereLike('name', "%{$search}%")
@@ -64,5 +65,21 @@ class ProductController extends Controller
         $product->update($validated);
 
         return redirect()->route('products.index')->with('success', 'Product updated successfully.');
+    }
+
+    public function destroy(Product $product)
+    {
+        // Check both links in the delete query because the foreign keys cascade.
+        $deleted = Product::whereKey($product->id)
+            ->doesntHave('branchStocks')
+            ->doesntHave('transactionItems')
+            ->delete();
+
+        if (! $deleted) {
+            return redirect()->route('products.index')->with('error',
+                'Cannot delete a product linked to branch stock or transactions.');
+        }
+
+        return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
     }
 }
