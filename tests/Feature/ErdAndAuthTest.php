@@ -23,7 +23,8 @@ class ErdAndAuthTest extends TestCase
         $this->assertTrue(Schema::hasColumns('organizations', ['id', 'org_type', 'code', 'name']));
         $this->assertTrue(Schema::hasColumns('users', ['id', 'branch_id', 'role', 'name', 'email']));
         $this->assertTrue(Schema::hasColumns('audit_logs', ['id', 'user_id', 'branch_id', 'action', 'entity_type']));
-        $this->assertTrue(Schema::hasColumns('products', ['id', 'sku', 'barcode', 'name', 'category_name', 'selling_price']));
+        $this->assertTrue(Schema::hasColumns('categories', ['id', 'name', 'description', 'is_active', 'deleted_at']));
+        $this->assertTrue(Schema::hasColumns('products', ['id', 'sku', 'barcode', 'name', 'category_id', 'selling_price']));
         $this->assertTrue(Schema::hasColumns('branch_stocks', ['id', 'branch_id', 'product_id', 'quantity', 'reorder_level']));
         $this->assertTrue(Schema::hasColumns('shifts', ['id', 'branch_id', 'user_id', 'reviewed_by', 'shift_number', 'status']));
         $this->assertTrue(Schema::hasColumns('transactions', ['id', 'shift_id', 'supplier_id', 'posted_by', 'voided_by', 'transaction_type', 'transaction_number', 'status']));

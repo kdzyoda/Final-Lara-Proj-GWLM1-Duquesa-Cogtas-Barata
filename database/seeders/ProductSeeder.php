@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 
@@ -23,6 +24,9 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
+            $category = Category::firstOrCreate(['name' => $product['category_name']]);
+            $product['category_id'] = $category->id;
+            unset($product['category_name']);
             Product::updateOrCreate(['sku' => $product['sku']], $product);
         }
     }

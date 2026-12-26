@@ -30,7 +30,7 @@
                         <tr>
                             <td class="px-4 py-3">{{ $product->sku }}</td>
                             <td class="px-4 py-3">{{ $product->name }}</td>
-                            <td class="px-4 py-3">{{ $product->category_name }}</td>
+                            <td class="px-4 py-3">{{ $product->category->name }}</td>
                             <td class="px-4 py-3 text-right">₱{{ number_format($product->selling_price, 2) }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('products.show', ['product' => $product] + request()->only('search', 'page')) }}"

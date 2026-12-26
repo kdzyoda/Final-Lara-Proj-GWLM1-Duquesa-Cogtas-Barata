@@ -7,7 +7,7 @@
         <form method="POST" action="{{ route('products.store') }}" class="bg-white p-6 rounded-lg shadow-sm space-y-4">
             @csrf
 
-            @foreach (['sku' => 'SKU', 'barcode' => 'Barcode', 'name' => 'Name', 'category_name' => 'Category', 'selling_price' => 'Selling Price'] as $field => $label)
+            @foreach (['sku' => 'SKU', 'barcode' => 'Barcode', 'name' => 'Name', 'selling_price' => 'Selling Price'] as $field => $label)
                 <div>
                     <label for="{{ $field }}" class="block text-sm font-medium text-gray-700">{{ $label }}</label>
                     <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field) }}"
@@ -18,6 +18,8 @@
                     @enderror
                 </div>
             @endforeach
+
+            @include('products.category-select')
 
             <div class="flex gap-2">
                 <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md">Save</button>

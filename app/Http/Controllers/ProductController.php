@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -12,12 +16,13 @@ class ProductController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $products = Product::query()
+            ->with('category')
             ->withExists(['branchStocks', 'transactionItems'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->whereLike('name', "%{$search}%")
                         ->orWhereLike('sku', "%{$search}%")
-                        ->orWhereLike('category_name', "%{$search}%");
+                        ->orWhereHas('category', fn ($category) => $category->whereLike('name', "%{$search}%"));
                 });
             })
             ->orderBy('name')
@@ -29,20 +34,14 @@ class ProductController extends Controller
 
     public function create()
     {
-        return view('products.create');
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+
+        return view('products.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
-            'barcode' => ['required', 'digits_between:8,14', 'unique:products,barcode'],
-            'name' => ['required', 'string', 'max:255'],
-            'category_name' => ['required', 'string', 'max:100'],
-            'selling_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
-        ]);
-
-        Product::create($validated);
+        $this->saveProduct($request, new Product);
 
         return redirect()->route('products.index')->with('success', 'Product added successfully.');
     }
@@ -60,22 +59,38 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        return view('products.edit', compact('product'));
+        $categories = Category::where('is_active', true)->orWhere('id', $product->category_id)
+            ->orderBy('name')->get();
+
+        return view('products.edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product)
     {
+        $this->saveProduct($request, $product);
+
+        return redirect()->route('products.index')->with('success', 'Product updated successfully.');
+    }
+
+    private function saveProduct(Request $request, Product $product): void
+    {
         $validated = $request->validate([
-            'sku' => ['required', 'string', 'max:50', 'unique:products,sku,'.$product->id],
-            'barcode' => ['required', 'digits_between:8,14', 'unique:products,barcode,'.$product->id],
+            'sku' => ['required', 'string', 'max:50', Rule::unique('products')->ignore($product)],
+            'barcode' => ['required', 'digits_between:8,14', Rule::unique('products')->ignore($product)],
             'name' => ['required', 'string', 'max:255'],
-            'category_name' => ['required', 'string', 'max:100'],
+            'category_id' => ['required', 'integer'],
             'selling_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
         ]);
 
-        $product->update($validated);
+        DB::transaction(function () use ($product, $validated) {
+            // Existing products may keep an inactive category, but cannot switch to one.
+            $category = Category::lockForUpdate()->find($validated['category_id']);
+            if (! $category || (! $category->is_active && $category->id !== $product->category_id)) {
+                throw ValidationException::withMessages(['category_id' => 'Choose an active category.']);
+            }
 
-        return redirect()->route('products.index')->with('success', 'Product updated successfully.');
+            $product->fill($validated)->save();
+        });
     }
 
     public function destroy(Product $product)

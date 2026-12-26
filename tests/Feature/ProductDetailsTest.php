@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
@@ -22,7 +23,7 @@ class ProductDetailsTest extends TestCase
             'sku' => 'TEA-101',
             'barcode' => '012345678901',
             'name' => 'Ginger Tea',
-            'category_name' => 'Hot Drinks',
+            'category_id' => Category::create(['name' => 'Hot Drinks'])->id,
             'selling_price' => 89.5,
         ]);
     }

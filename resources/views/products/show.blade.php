@@ -12,7 +12,7 @@
         <section class="bg-white rounded-lg shadow-sm" aria-labelledby="product-name">
             <div class="flex flex-wrap items-center justify-between gap-4 p-6">
                 <div class="min-w-0">
-                    <p class="text-sm text-gray-500 break-words">{{ $product->category_name }}</p>
+                    <p class="text-sm text-gray-500 break-words">{{ $product->category->name }}</p>
                     <h1 id="product-name" class="mt-1 text-2xl font-semibold text-gray-900 break-words">{{ $product->name }}</h1>
                 </div>
                 @if (auth()->user()->isAdmin())

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BranchStockController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -24,6 +25,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])
         ->middleware('admin')->name('products.destroy');
+
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::resource('categories', CategoryController::class)->except(['index', 'show'])->middleware('admin');
+    Route::patch('/categories/{category}/restore', [CategoryController::class, 'restore'])
+        ->withTrashed()->middleware('admin')->name('categories.restore');
+    Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
 
     Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::resource('suppliers', SupplierController::class)->except('index')->middleware('admin');

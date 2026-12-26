@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\BranchStock;
+use App\Models\Category;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
@@ -33,7 +34,7 @@ class BranchStockManagementTest extends TestCase
     {
         return Product::create([
             'sku' => 'TEA-'.$id, 'name' => 'Tea '.$id, 'barcode' => 1234567800 + $id,
-            'category_name' => 'Drinks', 'selling_price' => 90,
+            'category_id' => Category::firstOrCreate(['name' => 'Drinks'])->id, 'selling_price' => 90,
         ]);
     }
 

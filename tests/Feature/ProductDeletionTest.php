@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -19,7 +20,7 @@ class ProductDeletionTest extends TestCase
             'sku' => 'TEST-001',
             'barcode' => '123456789012',
             'name' => 'Test Coffee',
-            'category_name' => 'Coffee',
+            'category_id' => Category::create(['name' => 'Coffee'])->id,
             'selling_price' => 100,
         ]);
     }
