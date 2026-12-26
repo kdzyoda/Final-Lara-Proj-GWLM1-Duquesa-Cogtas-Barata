@@ -47,6 +47,17 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Product added successfully.');
     }
 
+    public function show(Request $request, Product $product)
+    {
+        $branchStocks = $product->branchStocks()
+            ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('branch_id', $request->user()->branch_id))
+            ->with('branch')
+            ->orderBy('branch_id')
+            ->get();
+
+        return view('products.show', compact('product', 'branchStocks'));
+    }
+
     public function edit(Product $product)
     {
         return view('products.edit', compact('product'));

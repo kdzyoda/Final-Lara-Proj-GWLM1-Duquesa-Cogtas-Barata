@@ -33,6 +33,8 @@
                             <td class="px-4 py-3">{{ $product->category_name }}</td>
                             <td class="px-4 py-3 text-right">₱{{ number_format($product->selling_price, 2) }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <a href="{{ route('products.show', ['product' => $product] + request()->only('search', 'page')) }}"
+                                   class="mr-3 text-indigo-600 hover:underline" aria-label="View {{ $product->name }}">View</a>
                                 <a href="{{ route('products.edit', $product) }}" class="text-indigo-600 hover:underline">Edit</a>
                                 @can('delete-records')
                                     @include('products.delete')

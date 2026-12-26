@@ -10,6 +10,12 @@ class BranchStock extends Model
 {
     use HasFactory;
 
+    public const STATUSES = [
+        'in' => 'In stock',
+        'low' => 'Low stock',
+        'out' => 'Out of stock',
+    ];
+
     protected $fillable = [
         'branch_id',
         'product_id',
@@ -23,6 +29,15 @@ class BranchStock extends Model
             'quantity' => 'decimal:2',
             'reorder_level' => 'decimal:2',
         ];
+    }
+
+    public function stockStatus(): string
+    {
+        if ($this->quantity <= 0) {
+            return 'out';
+        }
+
+        return $this->quantity <= $this->reorder_level ? 'low' : 'in';
     }
 
     public function branch(): BelongsTo
