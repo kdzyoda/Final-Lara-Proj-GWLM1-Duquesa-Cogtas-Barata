@@ -4,8 +4,9 @@
     </x-slot>
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a href="{{ route('products.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">+ Add Product</a>
+
         <form method="GET" action="{{ route('products.index') }}" class="flex gap-2 mb-4">
-                    <a href="{{ route('products.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">+ Add Product</a>
             <input type="text" name="search" value="{{ $search }}"
                    placeholder="Search name, SKU or category"
                    class="w-full max-w-sm rounded-md border-gray-300 shadow-sm">
@@ -21,6 +22,7 @@
                         <th class="px-4 py-3">Name</th>
                         <th class="px-4 py-3">Category</th>
                         <th class="px-4 py-3 text-right">Price</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y">
@@ -30,10 +32,13 @@
                             <td class="px-4 py-3">{{ $product->name }}</td>
                             <td class="px-4 py-3">{{ $product->category_name }}</td>
                             <td class="px-4 py-3 text-right">₱{{ number_format($product->selling_price, 2) }}</td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{{ route('products.edit', $product) }}" class="text-indigo-600 hover:underline">Edit</a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-4 py-6 text-center text-gray-500">No products found.</td>
+                            <td colspan="5" class="px-4 py-6 text-center text-gray-500">No products found.</td>
                         </tr>
                     @endforelse
                 </tbody>

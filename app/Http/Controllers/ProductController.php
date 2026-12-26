@@ -45,4 +45,24 @@ class ProductController extends Controller
 
         return redirect()->route('products.index')->with('success', 'Product added successfully.');
     }
+
+    public function edit(Product $product)
+    {
+        return view('products.edit', compact('product'));
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'sku' => ['required', 'string', 'max:50', 'unique:products,sku,'.$product->id],
+            'barcode' => ['required', 'digits_between:8,14', 'unique:products,barcode,'.$product->id],
+            'name' => ['required', 'string', 'max:255'],
+            'category_name' => ['required', 'string', 'max:100'],
+            'selling_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+        ]);
+
+        $product->update($validated);
+
+        return redirect()->route('products.index')->with('success', 'Product updated successfully.');
+    }
 }
