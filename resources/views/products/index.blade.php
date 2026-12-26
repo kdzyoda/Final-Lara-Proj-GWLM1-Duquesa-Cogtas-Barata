@@ -5,6 +5,7 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <form method="GET" action="{{ route('products.index') }}" class="flex gap-2 mb-4">
+                    <a href="{{ route('products.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">+ Add Product</a>
             <input type="text" name="search" value="{{ $search }}"
                    placeholder="Search name, SKU or category"
                    class="w-full max-w-sm rounded-md border-gray-300 shadow-sm">

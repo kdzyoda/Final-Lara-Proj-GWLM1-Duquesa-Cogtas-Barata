@@ -25,4 +25,24 @@ class ProductController extends Controller
 
         return view('products.index', compact('products', 'search'));
     }
+
+    public function create()
+    {
+        return view('products.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
+            'barcode' => ['required', 'digits_between:8,14', 'unique:products,barcode'],
+            'name' => ['required', 'string', 'max:255'],
+            'category_name' => ['required', 'string', 'max:100'],
+            'selling_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+        ]);
+
+        Product::create($validated);
+
+        return redirect()->route('products.index')->with('success', 'Product added successfully.');
+    }
 }
