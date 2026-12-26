@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AuditLog;
 use App\Models\BranchStock;
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
@@ -33,6 +34,7 @@ class BranchStockManagementTest extends TestCase
     private function product(int $id): Product
     {
         return Product::create([
+            'unit_id' => MeasurementUnit::where('abbreviation', 'pc')->firstOrFail()->id,
             'sku' => 'TEA-'.$id, 'name' => 'Tea '.$id, 'barcode' => 1234567800 + $id,
             'category_id' => Category::firstOrCreate(['name' => 'Drinks'])->id, 'selling_price' => 90,
         ]);
@@ -57,7 +59,7 @@ class BranchStockManagementTest extends TestCase
             ->assertViewHas('counts', ['in' => 0, 'low' => 1, 'out' => 0]);
         $this->get('/dashboard')->assertOk()
             ->assertViewHas('stats', fn ($stats) => $stats['branch_stocks'] === 1)
-            ->assertViewHas('stockChart', fn ($chart) => $chart['labels']->all() === ['Tea 1 (N)']);
+            ->assertViewHas('stockChart', fn ($chart) => $chart['labels']->all() === ['Tea 1 (N) · pc']);
         $this->get('/branch-stocks/create')->assertForbidden();
         $this->post('/branch-stocks')->assertForbidden();
         $this->get("/branch-stocks/{$stock->id}/edit")->assertForbidden();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ class ProductController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $products = Product::query()
-            ->with('category')
+            ->with(['category', 'unit'])
             ->withExists(['branchStocks', 'transactionItems'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
@@ -36,7 +37,9 @@ class ProductController extends Controller
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
-        return view('products.create', compact('categories'));
+        $units = MeasurementUnit::orderBy('name')->get();
+
+        return view('products.create', compact('categories', 'units'));
     }
 
     public function store(Request $request)
@@ -62,7 +65,9 @@ class ProductController extends Controller
         $categories = Category::where('is_active', true)->orWhere('id', $product->category_id)
             ->orderBy('name')->get();
 
-        return view('products.edit', compact('product', 'categories'));
+        $units = MeasurementUnit::orderBy('name')->get();
+
+        return view('products.edit', compact('product', 'categories', 'units'));
     }
 
     public function update(Request $request, Product $product)
@@ -79,6 +84,7 @@ class ProductController extends Controller
             'barcode' => ['required', 'digits_between:8,14', Rule::unique('products')->ignore($product)],
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer'],
+            'unit_id' => ['required', 'integer'],
             'selling_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
         ]);
 
@@ -87,6 +93,10 @@ class ProductController extends Controller
             $category = Category::lockForUpdate()->find($validated['category_id']);
             if (! $category || (! $category->is_active && $category->id !== $product->category_id)) {
                 throw ValidationException::withMessages(['category_id' => 'Choose an active category.']);
+            }
+
+            if (! MeasurementUnit::lockForUpdate()->find($validated['unit_id'])) {
+                throw ValidationException::withMessages(['unit_id' => 'Choose an available measurement unit.']);
             }
 
             $product->fill($validated)->save();

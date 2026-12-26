@@ -21,7 +21,7 @@
                     </a>
                 @endif
             </div>
-            <dl class="grid gap-5 sm:grid-cols-3 border-t border-gray-100 p-6 text-sm">
+            <dl class="grid gap-5 sm:grid-cols-2 md:grid-cols-4 border-t border-gray-100 p-6 text-sm">
                 <div>
                     <dt class="text-gray-500">SKU</dt>
                     <dd class="mt-1 font-medium text-gray-900 break-all">{{ $product->sku }}</dd>
@@ -29,6 +29,10 @@
                 <div>
                     <dt class="text-gray-500">Barcode</dt>
                     <dd class="mt-1 font-medium text-gray-900">{{ $product->barcode }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500">Measurement Unit</dt>
+                    <dd class="mt-1 font-medium text-gray-900 break-words">{{ $product->unit->name }} ({{ $product->unit->abbreviation }})</dd>
                 </div>
                 <div>
                     <dt class="text-gray-500">Selling Price</dt>
@@ -59,8 +63,8 @@
                                         {{ $stock->branch->name }}
                                         <span class="block text-xs text-gray-500">{{ $stock->branch->code }}</span>
                                     </th>
-                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }}</td>
-                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }}</td>
+                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $product->unit->abbreviation }}</td>
+                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $product->unit->abbreviation }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-xs font-semibold">
                                         <x-stock-status :stock="$stock" />
                                     </td>

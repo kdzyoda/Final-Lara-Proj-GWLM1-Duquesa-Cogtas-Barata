@@ -42,7 +42,7 @@ class BranchStockController extends Controller
             $counts[$key] = (clone $query)->withStatus($key)->count();
         }
 
-        $stocks = $query->with(['branch', 'product'])
+        $stocks = $query->with(['branch', 'product.unit'])
             ->when($status, fn ($query) => $query->withStatus($status))
             ->orderByRaw('CASE WHEN quantity <= 0 THEN 0 WHEN quantity <= reorder_level THEN 1 ELSE 2 END')
             ->orderBy('branch_id')->orderBy('product_id')
@@ -59,7 +59,7 @@ class BranchStockController extends Controller
         $branch = $branches->firstWhere('id', $request->integer('branch_id')) ?? $branches->first();
         $products = $branch
             ? Product::whereDoesntHave('branchStocks', fn ($query) => $query->where('branch_id', $branch->id))
-                ->orderBy('name')->get(['id', 'name', 'sku'])
+                ->with('unit')->orderBy('name')->get(['id', 'name', 'sku', 'unit_id'])
             : collect();
 
         return view('branch-stocks.create', compact('branches', 'branch', 'products'));
@@ -94,7 +94,7 @@ class BranchStockController extends Controller
 
     public function edit(BranchStock $branchStock)
     {
-        $stock = $branchStock->load(['product', 'branch']);
+        $stock = $branchStock->load(['product.unit', 'branch']);
 
         return view('branch-stocks.edit', compact('stock'));
     }

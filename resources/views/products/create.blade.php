@@ -20,6 +20,7 @@
             @endforeach
 
             @include('products.category-select')
+            @include('products.unit-select')
 
             <div class="flex gap-2">
                 <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md">Save</button>

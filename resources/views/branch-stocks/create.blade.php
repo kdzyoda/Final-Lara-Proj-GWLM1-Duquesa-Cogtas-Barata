@@ -33,7 +33,7 @@
                             <select id="product_id" name="product_id" required class="w-full mt-1 rounded-md border-gray-300 shadow-sm">
                                 <option value="">Choose a product</option>
                                 @foreach ($products as $product)
-                                    <option value="{{ $product->id }}" @selected(old('product_id') == $product->id)>{{ $product->name }} ({{ $product->sku }})</option>
+                                    <option value="{{ $product->id }}" @selected(old('product_id') == $product->id)>{{ $product->name }} ({{ $product->sku }}) · {{ $product->unit->name }} ({{ $product->unit->abbreviation }})</option>
                                 @endforeach
                             </select>
                         </div>

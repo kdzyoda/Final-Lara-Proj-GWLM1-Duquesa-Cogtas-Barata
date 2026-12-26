@@ -27,7 +27,7 @@ class DashboardController extends Controller
             'audit_logs' => AuditLog::count(),
         ];
 
-        $branchStocks = $stockQuery->with(['branch', 'product'])
+        $branchStocks = $stockQuery->with(['branch', 'product.unit'])
             ->orderBy('branch_id')
             ->limit(10)
             ->get();
@@ -43,7 +43,7 @@ class DashboardController extends Controller
             ->get();
 
         $stockChart = [
-            'labels' => $branchStocks->map(fn (BranchStock $stock) => ($stock->product?->name ?? 'Unknown').' ('.($stock->branch?->code ?? 'BR').')')->values(),
+            'labels' => $branchStocks->map(fn (BranchStock $stock) => $stock->product->name.' ('.$stock->branch->code.') · '.$stock->product->unit->abbreviation)->values(),
             'quantities' => $branchStocks->pluck('quantity')->values(),
             'reorderLevels' => $branchStocks->pluck('reorder_level')->values(),
         ];

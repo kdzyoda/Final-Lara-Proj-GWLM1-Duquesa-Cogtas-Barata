@@ -21,6 +21,7 @@
                         <th class="px-4 py-3">SKU</th>
                         <th class="px-4 py-3">Name</th>
                         <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Unit</th>
                         <th class="px-4 py-3 text-right">Price</th>
                         <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
@@ -31,6 +32,7 @@
                             <td class="px-4 py-3">{{ $product->sku }}</td>
                             <td class="px-4 py-3">{{ $product->name }}</td>
                             <td class="px-4 py-3">{{ $product->category->name }}</td>
+                            <td class="px-4 py-3"><abbr class="no-underline" title="{{ $product->unit->name }}">{{ $product->unit->abbreviation }}</abbr></td>
                             <td class="px-4 py-3 text-right">₱{{ number_format($product->selling_price, 2) }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('products.show', ['product' => $product] + request()->only('search', 'page')) }}"
@@ -43,7 +45,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-center text-gray-500">No products found.</td>
+                            <td colspan="6" class="px-4 py-6 text-center text-gray-500">No products found.</td>
                         </tr>
                     @endforelse
                 </tbody>

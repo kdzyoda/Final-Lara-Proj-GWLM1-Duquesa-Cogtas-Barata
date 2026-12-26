@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 
@@ -23,11 +24,14 @@ class ProductSeeder extends Seeder
             ['sku' => 'PAS-003', 'barcode' => '480000200003', 'name' => 'Cinnamon Roll', 'category_name' => 'Pastries', 'selling_price' => 90.00],
         ];
 
+        $piece = MeasurementUnit::firstOrCreate(['abbreviation' => 'pc'], ['name' => 'Piece']);
         foreach ($products as $product) {
             $category = Category::firstOrCreate(['name' => $product['category_name']]);
             $product['category_id'] = $category->id;
             unset($product['category_name']);
-            Product::updateOrCreate(['sku' => $product['sku']], $product);
+            $record = Product::firstOrNew(['sku' => $product['sku']]);
+            $record->unit_id ??= $piece->id;
+            $record->fill($product)->save();
         }
     }
 }

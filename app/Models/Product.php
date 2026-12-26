@@ -16,6 +16,7 @@ class Product extends Model
         'barcode',
         'name',
         'category_id',
+        'unit_id',
         'selling_price',
     ];
 
@@ -29,6 +30,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(MeasurementUnit::class, 'unit_id');
     }
 
     public function branchStocks(): HasMany

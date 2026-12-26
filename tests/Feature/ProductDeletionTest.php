@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -17,6 +18,7 @@ class ProductDeletionTest extends TestCase
     private function makeProduct(): Product
     {
         return Product::create([
+            'unit_id' => MeasurementUnit::where('abbreviation', 'pc')->firstOrFail()->id,
             'sku' => 'TEST-001',
             'barcode' => '123456789012',
             'name' => 'Test Coffee',

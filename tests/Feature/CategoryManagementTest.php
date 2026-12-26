@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +21,7 @@ class CategoryManagementTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        $this->product['unit_id'] = MeasurementUnit::where('abbreviation', 'pc')->firstOrFail()->id;
     }
 
     public function test_admin_can_manage_delete_and_restore_unused_categories(): void

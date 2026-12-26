@@ -13,10 +13,10 @@
                 <p class="text-sm text-gray-500">{{ $stock->product->sku }}</p>
             </div>
             <div class="flex items-center justify-between gap-2 rounded-md bg-gray-50 p-4 text-sm">
-                <span>On hand <strong class="ml-2">{{ number_format($stock->quantity, 2) }}</strong></span>
+                <span>On hand <strong class="ml-2">{{ number_format($stock->quantity, 2) }} {{ $stock->product->unit->abbreviation }}</strong></span>
                 <x-stock-status :stock="$stock" />
             </div>
-            @include('branch-stocks.level', ['level' => $stock->reorder_level])
+            @include('branch-stocks.level', ['level' => $stock->reorder_level, 'unit' => $stock->product->unit])
             <div class="flex items-center justify-end gap-4">
                 <a href="{{ route('branch-stocks.index') }}" class="text-sm text-gray-600 hover:underline">Cancel</a>
                 <x-primary-button>Save Level</x-primary-button>

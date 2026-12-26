@@ -3,6 +3,7 @@
 use App\Http\Controllers\BranchStockController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MeasurementUnitController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SupplierController;
@@ -31,6 +32,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/categories/{category}/restore', [CategoryController::class, 'restore'])
         ->withTrashed()->middleware('admin')->name('categories.restore');
     Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
+
+    Route::get('/measurement-units', [MeasurementUnitController::class, 'index'])->name('measurement-units.index');
+    Route::resource('measurement-units', MeasurementUnitController::class)
+        ->parameters(['measurement-units' => 'unit'])->except(['index', 'show'])->middleware('admin');
+    Route::get('/measurement-units/{unit}', [MeasurementUnitController::class, 'show'])->name('measurement-units.show');
 
     Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::resource('suppliers', SupplierController::class)->except('index')->middleware('admin');

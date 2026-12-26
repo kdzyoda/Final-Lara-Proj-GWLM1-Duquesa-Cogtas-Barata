@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\MeasurementUnit;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
@@ -20,6 +21,7 @@ class ProductDetailsTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->product = Product::create([
+            'unit_id' => MeasurementUnit::where('abbreviation', 'pc')->firstOrFail()->id,
             'sku' => 'TEA-101',
             'barcode' => '012345678901',
             'name' => 'Ginger Tea',

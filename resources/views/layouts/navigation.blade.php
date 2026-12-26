@@ -21,6 +21,9 @@
                     <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
                         Categories
                     </x-nav-link>
+                    <x-nav-link :href="route('measurement-units.index')" :active="request()->routeIs('measurement-units.*')">
+                        Units
+                    </x-nav-link>
                     <x-nav-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')">
                         Suppliers
                     </x-nav-link>
@@ -87,6 +90,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
                 Categories
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('measurement-units.index')" :active="request()->routeIs('measurement-units.*')">
+                Measurement Units
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')">
                 Suppliers

@@ -77,8 +77,8 @@
                                 <span class="block text-xs text-gray-500">{{ $stock->product->sku }}</span>
                             </th>
                             <td class="px-4 py-3">{{ $stock->branch->name }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $stock->product->unit->abbreviation }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $stock->product->unit->abbreviation }}</td>
                             <td class="px-4 py-3"><x-stock-status :stock="$stock" /></td>
                             @if ($isAdmin)
                                 <td class="px-4 py-3 text-right">
