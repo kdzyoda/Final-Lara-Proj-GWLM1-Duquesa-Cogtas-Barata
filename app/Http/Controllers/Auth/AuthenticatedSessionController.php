@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,16 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = Auth::user();
+        if ($user && $user->branch_id) {
+            AuditLog::create([
+                'user_id' => $user->id,
+                'branch_id' => $user->branch_id,
+                'action' => 'login',
+                'entity_type' => 'User',
+            ]);
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
@@ -36,6 +47,16 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = Auth::user();
+        if ($user && $user->branch_id) {
+            AuditLog::create([
+                'user_id' => $user->id,
+                'branch_id' => $user->branch_id,
+                'action' => 'logout',
+                'entity_type' => 'User',
+            ]);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

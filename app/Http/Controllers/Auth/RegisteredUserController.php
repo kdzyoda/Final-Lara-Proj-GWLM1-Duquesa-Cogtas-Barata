@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -36,16 +38,30 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $defaultBranch = Organization::where('org_type', 'branch')->orderBy('id')->first();
+
         $user = User::create([
+            'branch_id' => $defaultBranch?->id,
+            'role' => 'staff',
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
+        if ($user->branch_id) {
+            AuditLog::create([
+                'user_id' => $user->id,
+                'branch_id' => $user->branch_id,
+                'action' => 'register',
+                'entity_type' => 'User',
+            ]);
+        }
+
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('dashboard', absolute: false))
+            ->with('success', 'Account created! Welcome to Paddler\'s Coffee Hauz.');
     }
 }
