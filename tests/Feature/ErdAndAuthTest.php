@@ -111,4 +111,33 @@ class ErdAndAuthTest extends TestCase
         $this->assertTrue($admin->isAdmin());
         $this->assertTrue($admin->can('delete-records'));
     }
+
+    public function test_authenticated_responses_prevent_back_cache_and_expose_no_tokens(): void
+    {
+        $this->withoutVite();
+        $this->seed();
+
+        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
+
+        $response = $this->actingAs($admin)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+
+        $content = $response->getContent();
+        $this->assertStringNotContainsString('Bearer ', $content);
+        $this->assertStringNotContainsString('remember_token', $content);
+
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/profile')->assertRedirect('/login');
+        $this->patch('/profile', ['name' => 'Hack'])->assertRedirect('/login');
+        $this->delete('/profile')->assertRedirect('/login');
+    }
 }
