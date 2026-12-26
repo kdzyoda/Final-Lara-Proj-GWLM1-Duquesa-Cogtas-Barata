@@ -1,0 +1,267 @@
+erDiagram
+    direction TB
+    ROLES ||..o{ USERS : assigns
+    BRANCHES o|..o{ USERS : assigns
+    USERS o|..o{ AUDIT_LOGS : performs
+    BRANCHES o|..o{ AUDIT_LOGS : contextualizes
+    CATEGORIES ||..o{ PRODUCTS : classifies
+    MEASUREMENT_UNITS ||..o{ PRODUCTS : measures
+    PRODUCTS ||..o{ BRANCH_STOCKS : stocked_as
+    BRANCHES ||..o{ BRANCH_STOCKS : maintains
+    BRANCHES ||..o{ SHIFTS : hosts
+    USERS ||..o{ SHIFTS : operates
+    SUPPLIERS ||..o{ STOCK_RECEIVINGS : supplies
+    SHIFTS ||..o{ STOCK_RECEIVINGS : receives
+    STOCK_RECEIVINGS ||..o{ STOCK_RECEIVING_ITEMS : contains
+    PRODUCTS ||..o{ STOCK_RECEIVING_ITEMS : references
+    USERS o|..o{ STOCK_RECEIVINGS : posts_receiving
+    USERS o|..o{ STOCK_RECEIVINGS : voids_receiving
+    SHIFTS ||..o{ SALES : records
+    SALES ||..o{ SALE_ITEMS : contains
+    PRODUCTS ||..o{ SALE_ITEMS : references
+    USERS o|..o{ SALES : posts_sale
+    USERS o|..o{ SALES : voids_sale
+    SHIFTS ||..o{ INVENTORY_COUNTS : conducts
+    INVENTORY_COUNTS ||..o{ INVENTORY_COUNT_ITEMS : contains
+    PRODUCTS ||..o{ INVENTORY_COUNT_ITEMS : counts
+    SHIFTS ||..o{ STOCK_ADJUSTMENTS : records
+    PRODUCTS ||..o{ STOCK_ADJUSTMENTS : adjusts
+    USERS o|..o{ STOCK_ADJUSTMENTS : approves_and_posts
+    USERS o|..o{ STOCK_ADJUSTMENTS : rejects_adjustment
+    USERS o|..o{ STOCK_ADJUSTMENTS : voids_adjustment
+    STOCK_ADJUSTMENTS o|..o| INVENTORY_COUNT_ITEMS : corrects
+    SHIFTS ||..o{ SHIFT_RECONCILIATIONS : submits
+    SHIFT_RECONCILIATIONS ||..o| RECONCILIATION_REVIEWS : receives
+    USERS ||..o{ RECONCILIATION_REVIEWS : reviews
+    ROLES {
+        bigint id PK
+        varchar(30) name UK
+        varchar(255) description
+        timestamp created_at
+        timestamp updated_at
+    }
+    USERS {
+        bigint id PK
+        bigint role_id FK
+        bigint branch_id FK "Nullable for Admin"
+        varchar(150) name
+        varchar(255) email UK
+        varchar(255) password "Hashed password only"
+        boolean is_active
+        timestamp email_verified_at "Nullable"
+        timestamp last_login_at "Nullable"
+        varchar(100) remember_token "Nullable"
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "Nullable"
+    }
+    BRANCHES {
+        bigint id PK
+        varchar(20) code UK
+        varchar(100) name
+        varchar(255) address
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "Nullable"
+    }
+    AUDIT_LOGS {
+        bigint id PK
+        bigint user_id FK "Nullable"
+        bigint branch_id FK "Nullable"
+        varchar(50) action
+        varchar(100) entity_type "Nullable"
+        bigint entity_id "Polymorphic reference"
+        json old_values "Sanitized snapshot"
+        json new_values "Sanitized snapshot"
+        varchar(45) ip_address "Nullable"
+        text user_agent "Nullable"
+        char(36) request_id
+        varchar(20) outcome
+        timestamp created_at "Append-only record"
+    }
+    CATEGORIES {
+        bigint id PK
+        varchar(100) name UK
+        varchar(255) description
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "Nullable"
+    }
+    PRODUCTS {
+        bigint id PK
+        bigint category_id FK
+        bigint unit_id FK
+        varchar(50) sku UK
+        varchar(100) barcode UK "Nullable"
+        varchar(150) name
+        text description
+        varchar(255) image_path "Nullable"
+        decimal(12,2) unit_cost "Reference cost"
+        decimal(12,2) selling_price
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "Nullable"
+    }
+    MEASUREMENT_UNITS {
+        bigint id PK
+        varchar(50) name UK
+        varchar(15) abbreviation UK
+        timestamp created_at
+        timestamp updated_at
+    }
+    BRANCH_STOCKS {
+        bigint id PK
+        bigint branch_id FK "Composite unique with product_id"
+        bigint product_id FK "Composite unique with branch_id"
+        decimal(12,3) quantity "Nonnegative materialized balance"
+        decimal(12,3) reorder_level
+        timestamp created_at
+        timestamp updated_at
+    }
+    SUPPLIERS {
+        bigint id PK
+        varchar(30) code UK
+        varchar(150) name
+        varchar(100) contact_person
+        varchar(30) phone
+        varchar(150) email
+        varchar(255) address
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "Nullable"
+    }
+    SHIFTS {
+        bigint id PK
+        bigint branch_id FK
+        bigint user_id FK
+        varchar(50) shift_number UK
+        timestamp opened_at
+        timestamp closed_at "Nullable"
+        decimal(12,2) opening_cash
+        varchar(20) status "Open or closed"
+        timestamp created_at
+        timestamp updated_at
+    }
+    STOCK_RECEIVINGS {
+        bigint id PK
+        bigint supplier_id FK
+        bigint shift_id FK
+        bigint posted_by FK "Nullable"
+        bigint voided_by FK "Nullable"
+        varchar(50) receiving_number UK
+        varchar(100) reference_number
+        char(36) request_key UK
+        timestamp received_at
+        varchar(20) status
+        timestamp posted_at "Nullable"
+        timestamp voided_at "Nullable"
+        text void_reason "Nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    STOCK_RECEIVING_ITEMS {
+        bigint id PK
+        bigint stock_receiving_id FK "Composite unique with product_id"
+        bigint product_id FK
+        decimal(12,3) quantity "Greater than zero"
+        decimal(12,2) unit_cost "Historical receiving cost"
+        timestamp created_at
+        timestamp updated_at
+    }
+    SALES {
+        bigint id PK
+        bigint shift_id FK
+        bigint posted_by FK "Nullable"
+        bigint voided_by FK "Nullable"
+        varchar(50) transaction_number UK
+        char(36) request_key UK
+        varchar(20) payment_method
+        varchar(20) status "Draft posted or voided"
+        timestamp sold_at
+        timestamp posted_at "Nullable"
+        timestamp voided_at "Nullable"
+        text void_reason "Nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    SALE_ITEMS {
+        bigint id PK
+        bigint sale_id FK "Composite unique with product_id"
+        bigint product_id FK
+        decimal(12,3) quantity "Greater than zero"
+        decimal(12,2) unit_price "Historical selling price"
+        timestamp created_at
+        timestamp updated_at
+    }
+    INVENTORY_COUNTS {
+        bigint id PK
+        bigint shift_id FK
+        varchar(50) count_number UK
+        timestamp counted_at
+        varchar(20) status "Draft or completed"
+        text remarks "Nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    INVENTORY_COUNT_ITEMS {
+        bigint id PK
+        bigint inventory_count_id FK "Composite unique with product_id"
+        bigint product_id FK
+        bigint stock_adjustment_id FK,UK "Nullable correction reference"
+        decimal(12,3) expected_quantity "Historical stock snapshot"
+        decimal(12,3) actual_quantity
+        timestamp created_at
+        timestamp updated_at
+    }
+    STOCK_ADJUSTMENTS {
+        bigint id PK
+        bigint shift_id FK
+        bigint product_id FK
+        bigint posted_by FK "Approving Admin nullable"
+        bigint rejected_by FK "Nullable"
+        bigint voided_by FK "Nullable"
+        varchar(50) adjustment_number UK
+        char(36) request_key UK
+        varchar(10) adjustment_type "In or out"
+        decimal(12,3) quantity "Greater than zero"
+        text reason
+        varchar(20) status
+        timestamp posted_at "Nullable"
+        timestamp rejected_at "Nullable"
+        text rejection_reason "Nullable"
+        timestamp voided_at "Nullable"
+        text void_reason "Nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    SHIFT_RECONCILIATIONS {
+        bigint id PK
+        bigint shift_id FK "Composite unique with version_number"
+        int version_number "Immutable submission version"
+        decimal(12,2) expected_cash "System-generated closing snapshot"
+        decimal(12,2) actual_cash
+        text remarks "Variance explanation"
+        timestamp submitted_at
+        timestamp created_at
+    }
+    RECONCILIATION_REVIEWS {
+        bigint id PK
+        bigint shift_reconciliation_id FK,UK
+        bigint reviewed_by FK
+        varchar(20) decision "Approved or rejected"
+        text remarks
+        timestamp reviewed_at
+        timestamp created_at
+    }
+    classDef administration fill:#152C46,stroke:#60A5FA,color:#FFFFFF
+    classDef masterRecords fill:#143C30,stroke:#34D399,color:#FFFFFF
+    classDef transactions fill:#422C16,stroke:#F59E0B,color:#FFFFFF
+    classDef reconciliation fill:#302046,stroke:#A78BFA,color:#FFFFFF
+    class ROLES,USERS,BRANCHES,AUDIT_LOGS administration
+    class CATEGORIES,PRODUCTS,MEASUREMENT_UNITS,BRANCH_STOCKS,SUPPLIERS masterRecords
+    class SHIFTS,STOCK_RECEIVINGS,STOCK_RECEIVING_ITEMS,SALES,SALE_ITEMS,STOCK_ADJUSTMENTS transactions
+    class INVENTORY_COUNTS,INVENTORY_COUNT_ITEMS,SHIFT_RECONCILIATIONS,RECONCILIATION_REVIEWS reconciliation
