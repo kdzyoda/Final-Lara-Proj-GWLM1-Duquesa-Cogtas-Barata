@@ -1,0 +1,40 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800">{{ $transaction->transaction_number }}</h2>
+    </x-slot>
+
+    <div class="max-w-7xl mx-auto py-6 px-4 space-y-4">
+        <div class="bg-white shadow rounded-lg p-4">
+            <p><strong>Type:</strong> {{ $transaction->transaction_type }}</p>
+            <p><strong>Branch:</strong> {{ $transaction->shift->branch->name }}</p>
+            <p><strong>Shift:</strong> {{ $transaction->shift->shift_number }}</p>
+            <p><strong>Posted by:</strong> {{ $transaction->postedBy?->name }}</p>
+            <p><strong>Status:</strong> {{ $transaction->status }}</p>
+        </div>
+
+        <div class="bg-white shadow rounded-lg overflow-x-auto">
+            <table class="min-w-full text-sm text-left">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="p-3">Product</th>
+                        <th class="p-3 text-right">Quantity</th>
+                        <th class="p-3 text-right">Unit price</th>
+                        <th class="p-3 text-right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($transaction->items as $item)
+                        <tr class="border-t">
+                            <td class="p-3">{{ $item->product->name }}</td>
+                            <td class="p-3 text-right">{{ $item->quantity }}</td>
+                            <td class="p-3 text-right">₱{{ number_format($item->unit_price, 2) }}</td>
+                            <td class="p-3 text-right">₱{{ number_format($item->quantity * $item->unit_price, 2) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
+    </div>
+</x-app-layout>

@@ -19,7 +19,11 @@
                 <tbody>
                     @forelse ($transactions as $transaction)
                         <tr class="border-t">
-                            <td class="p-3">{{ $transaction->transaction_number }}</td>
+                            <td class="p-3">
+                            <a href="{{ route('transactions.show', $transaction) }}" class="text-indigo-600 hover:underline">
+                            {{ $transaction->transaction_number }}
+                            </a>
+                            </td>
                             <td class="p-3">{{ $transaction->transaction_type }}</td>
                             <td class="p-3">{{ $transaction->shift->branch->name }}</td>
                             <td class="p-3">{{ $transaction->postedBy?->name }}</td>
