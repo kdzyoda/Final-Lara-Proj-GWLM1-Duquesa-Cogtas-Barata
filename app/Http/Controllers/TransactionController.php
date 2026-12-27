@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Models\BranchStock;
+use Illuminate\Validation\ValidationException;
 
 class TransactionController extends Controller
 {
@@ -69,6 +71,8 @@ class TransactionController extends Controller
             ]);
         }
 
+        $this->applyStock($transaction);
+        $this->checkStock();
         return $transaction;
     });
 
@@ -108,6 +112,7 @@ class TransactionController extends Controller
     ]);
 
     DB::transaction(function () use ($data, $transaction) {
+        $this->applyStock($transaction, true); // Reverse stock for old items
         $oldPrices = $transaction->items()->pluck('unit_price', 'product_id');
 
         $transaction->update([
@@ -125,6 +130,8 @@ class TransactionController extends Controller
                     ?? Product::findOrFail($item['product_id'])->selling_price,
             ]);
         }
+        $this->applyStock($transaction);
+        $this->checkStock();
     });
 
     return redirect()->route('transactions.show', $transaction)
@@ -138,11 +145,42 @@ class TransactionController extends Controller
     }
 
     public function destroy(Transaction $transaction)
-   {
-    $transaction->delete();
+    {
+    DB::transaction(function () use ($transaction) {
+        $this->applyStock($transaction, true);
+        $this->checkStock();
+        $transaction->delete();
+    });
 
     return redirect()->route('transactions.index')
         ->with('success', 'Transaction deleted successfully.');
-   }
+    }
+
+    private function applyStock(Transaction $transaction, bool $reverse = false): void
+    {
+    $branchId = $transaction->shift()->value('branch_id');
+    $sign = $transaction->transaction_type === 'stock_in' ? 1 : -1;
+    $sign = $reverse ? -$sign : $sign;
+
+    foreach ($transaction->items()->get() as $item) {
+        $stock = BranchStock::firstOrCreate(
+            ['branch_id' => $branchId, 'product_id' => $item->product_id],
+            ['quantity' => 0]
+        );
+
+        $stock->increment('quantity', $sign * $item->quantity);
+    }
+    }
+
+    private function checkStock(): void
+    {
+    $short = BranchStock::with('product')->where('quantity', '<', 0)->first();
+
+    if ($short) {
+        throw ValidationException::withMessages([
+            'stock' => "Not enough stock for {$short->product->name}.",
+        ]);
+    }
+    }
 
 }

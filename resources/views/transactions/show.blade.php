@@ -4,6 +4,9 @@
     </x-slot>
 
     <div class="max-w-7xl mx-auto py-6 px-4 space-y-4">
+        @error('stock')
+        <p class="text-red-600">{{ $message }}</p>
+        @enderror
         <div class="bg-white shadow rounded-lg p-4">
             <p><strong>Type:</strong> {{ $transaction->transaction_type }}</p>
             <p><strong>Branch:</strong> {{ $transaction->shift->branch->name }}</p>
