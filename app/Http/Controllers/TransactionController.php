@@ -132,4 +132,12 @@ class TransactionController extends Controller
         && $this->openShifts()->whereKey($transaction->shift_id)->exists();
     }
 
+    public function destroy(Transaction $transaction)
+   {
+    $transaction->delete();
+
+    return redirect()->route('transactions.index')
+        ->with('success', 'Transaction deleted successfully.');
+   }
+
 }

@@ -37,5 +37,27 @@
 
         <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
         <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
+
+        @can('delete-records')
+        <div x-data>
+        <x-danger-button type="button" x-on:click="$dispatch('open-modal', 'delete-transaction')">
+            Delete
+        </x-danger-button>
+        </div>
+
+        <x-modal name="delete-transaction">
+        <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6">
+            @csrf
+            @method('DELETE')
+
+            <p class="text-lg">Delete {{ $transaction->transaction_number }}? This cannot be undone.</p>
+
+            <div class="mt-4 flex justify-end gap-2">
+                <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
+                <x-danger-button>Yes, delete</x-danger-button>
+            </div>
+        </form>
+        </x-modal>
+    @endcan
     </div>
 </x-app-layout>
