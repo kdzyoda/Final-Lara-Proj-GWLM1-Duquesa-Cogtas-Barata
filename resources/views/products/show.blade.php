@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-5">
-        <a href="{{ route('products.index', request()->only('search', 'page')) }}"
+        <a href="{{ route('products.index', request()->only('search', 'category_id', 'page')) }}"
            class="inline-flex items-center gap-2 text-sm font-medium text-indigo-700 hover:underline">
             <span aria-hidden="true">&larr;</span> Back to Products
         </a>

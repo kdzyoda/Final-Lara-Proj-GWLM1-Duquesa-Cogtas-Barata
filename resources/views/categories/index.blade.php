@@ -1,88 +1,106 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800">{{ $deleted ? 'Deleted categories' : 'Categories' }}</h2>
+        <div class="category-heading">
+            <h2>{{ $deleted ? 'Deleted Categories' : 'Categories' }}</h2>
             @if ($isAdmin && ! $deleted)
-                <a href="{{ route('categories.create') }}" class="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">+ Add Category</a>
+                <a href="{{ route('categories.create') }}" class="category-add">+ Add Category</a>
             @endif
         </div>
     </x-slot>
 
-    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <form method="GET" action="{{ route('categories.index') }}" class="flex flex-wrap items-center gap-2">
+    <div class="category-catalog">
+        <div class="category-toolbar">
+            <form method="GET" action="{{ route('categories.index') }}" role="search">
                 @if ($deleted)
                     <input type="hidden" name="deleted" value="1">
                 @endif
-                <label for="search" class="sr-only">Search categories by name</label>
-                <x-text-input id="search" type="search" name="search" :value="$search" placeholder="Search by category name" class="w-full sm:w-72" />
-                <button type="submit" class="rounded-md bg-gray-800 px-4 py-2 text-white hover:bg-gray-700">Search</button>
-                <a href="{{ route('categories.index', $deleted ? ['deleted' => 1] : []) }}" class="rounded-md border bg-white px-4 py-2">Clear</a>
+                <label class="category-search">
+                    <span class="sr-only">Search categories by name</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <circle cx="10" cy="10" r="7"/>
+                        <path stroke-linecap="round" d="m15 15 6 6"/>
+                    </svg>
+                    <x-text-input id="search" type="search" name="search" :value="$search" placeholder="Search by category name..." />
+                </label>
+                <button type="submit">Search</button>
+                <a href="{{ route('categories.index', $deleted ? ['deleted' => 1] : []) }}">Clear</a>
             </form>
             @if ($isAdmin)
-                <a class="text-sm text-indigo-700 hover:underline" href="{{ route('categories.index', $deleted ? [] : ['deleted' => 1]) }}">
-                    {{ $deleted ? 'Back to Categories' : 'Deleted categories' }}
+                <a class="category-archive" href="{{ route('categories.index', $deleted ? [] : ['deleted' => 1]) }}">
+                    @if ($deleted)
+                        <span aria-hidden="true">&larr;</span> Back to Categories
+                    @else
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 4V2h8v2h5v3H3V4zm-3 5h14v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/>
+                        </svg>
+                        Deleted Categories
+                    @endif
                 </a>
             @endif
         </div>
 
-        <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
-            <table class="min-w-full text-sm text-left">
-                <thead class="bg-gray-50 text-gray-700">
+        <div class="category-table">
+            <table aria-label="{{ $deleted ? 'Deleted categories' : 'Categories' }}">
+                <thead>
                     <tr>
-                        <th scope="col" class="px-5 py-3">Category</th>
+                        <th scope="col" class="category-number"><span aria-hidden="true">#</span><span class="sr-only">Row number</span></th>
+                        <th scope="col">Category Name</th>
                         @unless ($deleted)
-                            <th scope="col" class="px-5 py-3 text-right">Products</th>
+                            <th scope="col" class="category-products">Products</th>
                         @endunless
                         @if ($isAdmin)
-                            <th scope="col" class="px-5 py-3">{{ $deleted ? 'Deleted on' : 'Status' }}</th>
+                            <th scope="col" class="category-status">{{ $deleted ? 'Deleted on' : 'Status' }}</th>
                         @endif
-                        <th scope="col" class="px-5 py-3 text-right">Actions</th>
+                        <th scope="col" class="category-actions">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody>
                     @forelse ($categories as $category)
                         <tr>
-                            <th scope="row" class="px-5 py-4 font-medium text-gray-900">
-                                {{ $category->name }}
+                            <td class="category-number">{{ $categories->firstItem() + $loop->index }}</td>
+                            <th scope="row" class="category-name">
+                                <span data-category="{{ $category->name }}">{{ $category->name }}</span>
                                 @if ($category->description)
-                                    <span class="block mt-1 font-normal text-gray-500">{{ $category->description }}</span>
+                                    <span class="block mt-1 text-sm font-normal text-gray-500">{{ $category->description }}</span>
                                 @endif
                             </th>
                             @if ($deleted)
-                                <td class="px-5 py-4 whitespace-nowrap">{{ $category->deleted_at->format('M j, Y') }}</td>
-                                <td class="px-5 py-4 text-right">
+                                <td class="category-status">{{ $category->deleted_at->format('M j, Y') }}</td>
+                                <td class="category-actions">
                                     <form method="POST" action="{{ route('categories.restore', $category) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="text-indigo-700 hover:underline">Restore</button>
+                                        <button type="submit">Restore</button>
                                     </form>
                                 </td>
                             @else
-                                <td class="px-5 py-4 text-right tabular-nums">{{ $category->products_count }}</td>
+                                <td class="category-products">
+                                    <span>{{ $category->products_count }}</span>
+                                    <span class="catalog-count-label">{{ $category->products_count == 1 ? 'Product' : 'Products' }}</span>
+                                </td>
                                 @if ($isAdmin)
-                                    <td class="px-5 py-4">
-                                        <span @class([
-                                            'rounded-full px-2.5 py-1 text-xs font-semibold',
-                                            'bg-emerald-100 text-emerald-800' => $category->is_active,
-                                            'bg-gray-100 text-gray-700' => ! $category->is_active,
-                                        ])>{{ $category->is_active ? 'Active' : 'Inactive' }}</span>
+                                    <td class="category-status">
+                                        <span class="{{ $category->is_active ? 'is-active' : 'is-inactive' }}">
+                                            {{ $category->is_active ? 'Active' : 'Inactive' }}
+                                        </span>
                                     </td>
                                 @endif
-                                <td class="px-5 py-4 text-right whitespace-nowrap">
-                                    <a href="{{ route('categories.show', $category) }}" class="text-indigo-700 hover:underline">View</a>
-                                    @if ($isAdmin)
-                                        <a href="{{ route('categories.edit', $category) }}" class="ml-3 text-indigo-700 hover:underline">Edit</a>
-                                        @if (! $category->products_count)
-                                            @include('categories.delete')
+                                <td class="category-actions">
+                                    <div>
+                                        <a href="{{ route('categories.show', $category) }}" aria-label="View {{ $category->name }}">View</a>
+                                        @if ($isAdmin)
+                                            <a href="{{ route('categories.edit', $category) }}" aria-label="Edit {{ $category->name }}">Edit</a>
+                                            @if (! $category->products_count)
+                                                @include('categories.delete')
+                                            @endif
                                         @endif
-                                    @endif
+                                    </div>
                                 </td>
                             @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $isAdmin && ! $deleted ? 4 : 3 }}" class="py-8 text-center text-gray-500">No categories found.</td>
+                            <td colspan="{{ $isAdmin && ! $deleted ? 5 : 4 }}" class="py-8 text-center text-gray-500">No categories found.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -90,4 +108,8 @@
         </div>
         {{ $categories->links() }}
     </div>
+
+    @push('scripts')
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:700,800&display=swap">
+    @endpush
 </x-app-layout>
