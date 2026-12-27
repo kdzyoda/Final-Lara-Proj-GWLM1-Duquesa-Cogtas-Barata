@@ -4,6 +4,9 @@
     </x-slot>
 
     <div class="max-w-7xl mx-auto py-6 px-4">
+        <a href="{{ route('transactions.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">
+        + New transaction
+        </a>
         <div class="bg-white shadow rounded-lg overflow-x-auto">
             <table class="min-w-full text-sm text-left">
                 <thead class="bg-gray-50">

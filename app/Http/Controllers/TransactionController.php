@@ -3,6 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Models\Product;
+use App\Models\Shift;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
@@ -21,4 +27,56 @@ class TransactionController extends Controller
 
     return view('transactions.show', compact('transaction'));
    }
+
+   public function create()
+{
+    $shifts = $this->openShifts()->with('branch')->get();
+    $products = Product::orderBy('name')->get();
+
+    return view('transactions.create', compact('shifts', 'products'));
+}
+
+public function store(Request $request)
+{
+    $data = $request->validate([
+        'transaction_type' => ['required', Rule::in(['sale', 'stock_in', 'adjustment'])],
+        'shift_id' => ['required', Rule::in($this->openShifts()->pluck('id'))],
+        'items' => ['required', 'array', 'min:1'],
+        'items.*.product_id' => ['required', 'distinct', 'exists:products,id'],
+        'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:10000'],
+    ]);
+
+    $transaction = DB::transaction(function () use ($data, $request) {
+        $transaction = Transaction::create([
+            'shift_id' => $data['shift_id'],
+            'posted_by' => $request->user()->id,
+            'transaction_type' => $data['transaction_type'],
+            'transaction_number' => 'TXN-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+            'status' => 'posted',
+        ]);
+
+        foreach ($data['items'] as $item) {
+            $transaction->items()->create([
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'],
+                'unit_price' => Product::findOrFail($item['product_id'])->selling_price,
+            ]);
+        }
+
+        return $transaction;
+    });
+
+    return redirect()->route('transactions.show', $transaction)
+        ->with('success', 'Transaction created successfully.');
+}
+
+    // Open shifts only; non-admins see only their own branch
+    private function openShifts()
+    {
+    $user = request()->user();
+
+    return Shift::where('status', 'open')
+        ->when(! $user->isAdmin(), fn ($query) => $query->where('branch_id', $user->branch_id));
+    }
+
 }
