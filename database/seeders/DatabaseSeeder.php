@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             BranchStockSeeder::class,
             OperationsSeeder::class,
+            ShiftSeeder::class,
         ]);
     }
 }
