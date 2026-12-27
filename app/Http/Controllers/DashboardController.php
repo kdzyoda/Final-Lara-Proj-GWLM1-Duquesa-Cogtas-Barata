@@ -16,17 +16,18 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user()->load('branch');
+        $stockQuery = BranchStock::visibleTo($user);
 
         $stats = [
             'organizations' => Organization::count(),
             'products' => Product::count(),
-            'branch_stocks' => BranchStock::count(),
+            'branch_stocks' => $stockQuery->count(),
             'shifts' => Shift::count(),
             'transactions' => Transaction::count(),
             'audit_logs' => AuditLog::count(),
         ];
 
-        $branchStocks = BranchStock::with(['branch', 'product'])
+        $branchStocks = $stockQuery->with(['branch', 'product.unit'])
             ->orderBy('branch_id')
             ->limit(10)
             ->get();
@@ -42,7 +43,7 @@ class DashboardController extends Controller
             ->get();
 
         $stockChart = [
-            'labels' => $branchStocks->map(fn (BranchStock $stock) => ($stock->product?->name ?? 'Unknown').' ('.($stock->branch?->code ?? 'BR').')')->values(),
+            'labels' => $branchStocks->map(fn (BranchStock $stock) => $stock->product->name.' ('.$stock->branch->code.') · '.$stock->product->unit->abbreviation)->values(),
             'quantities' => $branchStocks->pluck('quantity')->values(),
             'reorderLevels' => $branchStocks->pluck('reorder_level')->values(),
         ];

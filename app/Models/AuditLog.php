@@ -15,7 +15,17 @@ class AuditLog extends Model
         'branch_id',
         'action',
         'entity_type',
+        'entity_id',
+        'old_values',
+        'new_values',
+        'request_id',
+        'outcome',
     ];
+
+    protected function casts(): array
+    {
+        return ['old_values' => 'array', 'new_values' => 'array'];
+    }
 
     public function user(): BelongsTo
     {
