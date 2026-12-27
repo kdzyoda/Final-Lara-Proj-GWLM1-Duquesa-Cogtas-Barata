@@ -4,8 +4,11 @@
     </x-slot>
 
     <div class="max-w-3xl mx-auto py-6 px-4">
-        <form method="POST" action="{{ route('transactions.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4">
+        <form method="POST" action="{{ $transaction->exists ? route('transactions.update', $transaction) : route('transactions.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4">
             @csrf
+            @if ($transaction->exists)
+                @method('PUT')
+            @endif
 
             @if ($errors->any())
                 <ul class="text-sm text-red-600">
@@ -18,7 +21,7 @@
             <label class="block">Type
                 <select name="transaction_type" class="block w-full rounded-md border-gray-300">
                     @foreach (['sale' => 'Sale', 'stock_in' => 'Stock in', 'adjustment' => 'Adjustment'] as $value => $label)
-                        <option value="{{ $value }}" @selected(old('transaction_type') === $value)>{{ $label }}</option>
+                        <option value="{{ $value }}" @selected(old('transaction_type', $transaction->transaction_type) === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </label>
@@ -27,7 +30,7 @@
                 <select name="shift_id" class="block w-full rounded-md border-gray-300">
                     <option value="">Select a shift</option>
                     @foreach ($shifts as $shift)
-                        <option value="{{ $shift->id }}" @selected(old('shift_id') == $shift->id)>
+                        <option value="{{ $shift->id }}" @selected(old('shift_id', $transaction->shift_id) == $shift->id)>
                             {{ $shift->shift_number }} ({{ $shift->branch->name }})
                         </option>
                     @endforeach
@@ -35,7 +38,7 @@
             </label>
 
             <div id="items" class="space-y-2">
-                @foreach (old('items', [['product_id' => '', 'quantity' => 1]]) as $i => $item)
+                @foreach (old('items', $transaction->exists ? $transaction->items->toArray() : [['product_id' => '', 'quantity' => 1]]) as $i => $item)
                     <div class="item-row flex gap-2 items-center">
                         <select name="items[{{ $i }}][product_id]" class="product flex-1 rounded-md border-gray-300">
                             <option value="">Select a product</option>

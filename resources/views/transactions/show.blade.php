@@ -35,6 +35,7 @@
             </table>
         </div>
 
+        <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
         <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
     </div>
 </x-app-layout>

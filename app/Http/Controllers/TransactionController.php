@@ -29,15 +29,16 @@ class TransactionController extends Controller
    }
 
    public function create()
-{
+   {
     $shifts = $this->openShifts()->with('branch')->get();
     $products = Product::orderBy('name')->get();
+    $transaction = new Transaction;
 
-    return view('transactions.create', compact('shifts', 'products'));
-}
+    return view('transactions.create', compact('transaction', 'shifts', 'products'));
+   }
 
-public function store(Request $request)
-{
+   public function store(Request $request)
+   {
     $data = $request->validate([
         'transaction_type' => ['required', Rule::in(['sale', 'stock_in', 'adjustment'])],
         'shift_id' => ['required', Rule::in($this->openShifts()->pluck('id'))],
@@ -77,6 +78,58 @@ public function store(Request $request)
 
     return Shift::where('status', 'open')
         ->when(! $user->isAdmin(), fn ($query) => $query->where('branch_id', $user->branch_id));
+    }
+
+    public function edit(Transaction $transaction)
+{
+    abort_unless($this->canModify($transaction), 403);
+
+    $shifts = $this->openShifts()->with('branch')->get();
+    $products = Product::orderBy('name')->get();
+
+    return view('transactions.create', compact('transaction', 'shifts', 'products'));
+}
+
+    public function update(Request $request, Transaction $transaction)
+{
+    abort_unless($this->canModify($transaction), 403);
+
+    $data = $request->validate([
+        'transaction_type' => ['required', Rule::in(['sale', 'stock_in', 'adjustment'])],
+        'shift_id' => ['required', Rule::in($this->openShifts()->pluck('id'))],
+        'items' => ['required', 'array', 'min:1'],
+        'items.*.product_id' => ['required', 'distinct', 'exists:products,id'],
+        'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:10000'],
+    ]);
+
+    DB::transaction(function () use ($data, $transaction) {
+        $oldPrices = $transaction->items()->pluck('unit_price', 'product_id');
+
+        $transaction->update([
+            'shift_id' => $data['shift_id'],
+            'transaction_type' => $data['transaction_type'],
+        ]);
+
+        $transaction->items()->delete();
+
+        foreach ($data['items'] as $item) {
+            $transaction->items()->create([
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'],
+                'unit_price' => $oldPrices[$item['product_id']]
+                    ?? Product::findOrFail($item['product_id'])->selling_price,
+            ]);
+        }
+    });
+
+    return redirect()->route('transactions.show', $transaction)
+        ->with('success', 'Transaction updated successfully.');
+}
+
+    private function canModify(Transaction $transaction): bool
+    {
+    return $transaction->status === 'posted'
+        && $this->openShifts()->whereKey($transaction->shift_id)->exists();
     }
 
 }
