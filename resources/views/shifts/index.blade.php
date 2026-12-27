@@ -24,7 +24,9 @@
                 <tbody>
                     @foreach ($shifts as $shift)
                         <tr class="border-t">
-                            <td class="p-3">{{ $shift->shift_number }}</td>
+                            <td class="p-3">
+                                <a href="{{ route('shifts.show', $shift) }}" class="text-indigo-600 hover:underline">{{ $shift->shift_number }}</a>
+                            </td>
                             <td class="p-3">{{ $shift->branch->name }}</td>
                             <td class="p-3">{{ $shift->user->name }}</td>
                             <td class="p-3">{{ $shift->transactions_count }}</td>

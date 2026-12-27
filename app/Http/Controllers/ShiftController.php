@@ -49,4 +49,22 @@ class ShiftController extends Controller
 
         return back()->with('success', 'Shift closed.');
     }
+
+    public function show(Request $request, Shift $shift)
+    {
+    $user = $request->user();
+
+    abort_unless($user->isAdmin() || $shift->branch_id === $user->branch_id, 403);
+
+    $shift->load(['branch', 'user', 'transactions.items']);
+
+    $totalSales = $shift->transactions
+        ->where('transaction_type', 'sale')
+        ->where('status', 'posted')
+        ->flatMap->items
+        ->sum(fn ($item) => $item->quantity * $item->unit_price);
+
+    return view('shifts.show', compact('shift', 'totalSales'));
+    }
+
 }
