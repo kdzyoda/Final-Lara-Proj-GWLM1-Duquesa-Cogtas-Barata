@@ -4,6 +4,20 @@
     </x-slot>
 
     <div class="max-w-7xl mx-auto py-6 px-4">
+        <form method="GET" action="{{ route('transactions.index') }}" class="flex gap-2 mb-4">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search number"
+           class="flex-1 rounded-md border-gray-300">
+
+        <select name="type" class="rounded-md border-gray-300 pr-10">
+        <option value="">All types</option>
+        @foreach (['sale' => 'Sale', 'stock_in' => 'Stock in', 'adjustment' => 'Adjustment'] as $value => $label)
+            <option value="{{ $value }}" @selected(request('type') === $value)>{{ $label }}</option>
+        @endforeach
+        </select>
+
+        <x-primary-button>Search</x-primary-button>
+        <a href="{{ route('transactions.index') }}" class="px-4 py-2 border rounded-md bg-white">Clear</a>
+    </form>
         <a href="{{ route('transactions.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">
         + New transaction
         </a>

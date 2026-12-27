@@ -12,13 +12,18 @@ use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $transactions = Transaction::with(['shift.branch', 'items', 'postedBy'])
-            ->latest()
-            ->paginate(10);
+    $transactions = Transaction::with(['shift.branch', 'items', 'postedBy'])
+        ->when($request->filled('search'), fn ($query) =>
+            $query->where('transaction_number', 'like', '%' . $request->search . '%'))
+        ->when($request->filled('type'), fn ($query) =>
+            $query->where('transaction_type', $request->type))
+        ->latest()
+        ->paginate(10)
+        ->withQueryString();
 
-        return view('transactions.index', compact('transactions'));
+    return view('transactions.index', compact('transactions'));
     }
 
     public function show(Transaction $transaction)
