@@ -24,6 +24,19 @@
             @endforelse
         </div>
 
+        @can('delete-records')
+            <div class="flex gap-4">
+                <a href="{{ route('shifts.edit', $shift) }}" class="text-indigo-600">Edit</a>
+
+                <form method="POST" action="{{ route('shifts.destroy', $shift) }}"
+                    onsubmit="return confirm('Delete this shift?')">
+                @csrf
+                @method('DELETE')
+                <button class="text-red-600">Delete</button>
+        </form>
+    </div>
+@endcan
+
         <a href="{{ route('shifts.index') }}" class="text-indigo-600 hover:underline">← Back to shifts</a>
     </div>
 </x-app-layout>

@@ -67,4 +67,44 @@ class ShiftController extends Controller
     return view('shifts.show', compact('shift', 'totalSales'));
     }
 
+    public function edit(Shift $shift)
+    {
+    return view('shifts.edit', compact('shift'));
+    }
+
+    public function update(Request $request, Shift $shift)
+    {
+    $data = $request->validate([
+        'status' => ['required', 'in:open,closed'],
+    ]);
+
+    $anotherOpen = Shift::where('branch_id', $shift->branch_id)
+        ->where('status', 'open')
+        ->whereKeyNot($shift->id)
+        ->exists();
+
+    if ($data['status'] === 'open' && $anotherOpen) {
+        return back()->with('error', 'This branch already has an open shift.');
+    }
+
+    $shift->update([
+        'status' => $data['status'],
+        'reviewed_by' => $request->boolean('reviewed') ? $request->user()->id : null,
+    ]);
+
+    return redirect()->route('shifts.show', $shift)->with('success', 'Shift updated.');
+    }
+
+    public function destroy(Shift $shift)
+    {
+    // Deleting would also remove its transactions, so block it
+    if ($shift->transactions()->exists()) {
+        return back()->with('error', 'Cannot delete a shift that has transactions.');
+    }
+
+    $shift->delete();
+
+    return redirect()->route('shifts.index')->with('success', 'Shift deleted.');
+}
+
 }

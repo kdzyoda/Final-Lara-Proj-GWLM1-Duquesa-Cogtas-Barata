@@ -29,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/shifts', [ShiftController::class, 'store'])->name('shifts.store');
     Route::patch('/shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
     Route::get('/shifts/{shift}', [ShiftController::class, 'show'])->name('shifts.show');
+    Route::get('/shifts/{shift}/edit', [ShiftController::class, 'edit'])->middleware('admin')->name('shifts.edit');
+    Route::put('/shifts/{shift}', [ShiftController::class, 'update'])->middleware('admin')->name('shifts.update');
+    Route::delete('/shifts/{shift}', [ShiftController::class, 'destroy'])->middleware('admin')->name('shifts.destroy');
 });
 
 require __DIR__.'/auth.php';
