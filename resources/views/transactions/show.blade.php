@@ -1,0 +1,66 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800">{{ $transaction->transaction_number }}</h2>
+    </x-slot>
+
+    <div class="max-w-7xl mx-auto py-6 px-4 space-y-4">
+        @error('stock')
+        <p class="text-red-600">{{ $message }}</p>
+        @enderror
+        <div class="bg-white shadow rounded-lg p-4">
+            <p><strong>Type:</strong> {{ $transaction->transaction_type }}</p>
+            <p><strong>Branch:</strong> {{ $transaction->shift->branch->name }}</p>
+            <p><strong>Shift:</strong> {{ $transaction->shift->shift_number }}</p>
+            <p><strong>Posted by:</strong> {{ $transaction->postedBy?->name }}</p>
+            <p><strong>Status:</strong> {{ $transaction->status }}</p>
+        </div>
+
+        <div class="bg-white shadow rounded-lg overflow-x-auto">
+            <table class="min-w-full text-sm text-left">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="p-3">Product</th>
+                        <th class="p-3 text-right">Quantity</th>
+                        <th class="p-3 text-right">Unit price</th>
+                        <th class="p-3 text-right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($transaction->items as $item)
+                        <tr class="border-t">
+                            <td class="p-3">{{ $item->product->name }}</td>
+                            <td class="p-3 text-right">{{ $item->quantity }}</td>
+                            <td class="p-3 text-right">₱{{ number_format($item->unit_price, 2) }}</td>
+                            <td class="p-3 text-right">₱{{ number_format($item->quantity * $item->unit_price, 2) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
+        <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
+
+        @can('delete-records')
+        <div x-data>
+        <x-danger-button type="button" x-on:click="$dispatch('open-modal', 'delete-transaction')">
+            Delete
+        </x-danger-button>
+        </div>
+
+        <x-modal name="delete-transaction">
+        <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6">
+            @csrf
+            @method('DELETE')
+
+            <p class="text-lg">Delete {{ $transaction->transaction_number }}? This cannot be undone.</p>
+
+            <div class="mt-4 flex justify-end gap-2">
+                <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
+                <x-danger-button>Yes, delete</x-danger-button>
+            </div>
+        </form>
+        </x-modal>
+    @endcan
+    </div>
+</x-app-layout>
