@@ -45,4 +45,9 @@ class Transaction extends Model
     {
         return $this->hasMany(TransactionItem::class);
     }
+
+    public function notes()
+    {
+    return $this->hasMany(TransactionNote::class);
+    }
 }

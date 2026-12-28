@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TransactionNoteController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\BranchStockController;
 use App\Http\Controllers\CategoryController;
@@ -64,6 +65,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/shifts/{shift}/edit', [ShiftController::class, 'edit'])->middleware('admin')->name('shifts.edit');
     Route::put('/shifts/{shift}', [ShiftController::class, 'update'])->middleware('admin')->name('shifts.update');
     Route::delete('/shifts/{shift}', [ShiftController::class, 'destroy'])->middleware('admin')->name('shifts.destroy');
+    Route::post('/transactions/{transaction}/notes', [TransactionNoteController::class, 'store'])->name('notes.store');
+    Route::delete('/notes/{note}', [TransactionNoteController::class, 'destroy'])->middleware('admin')->name('notes.destroy');
 });
 
 require __DIR__.'/auth.php';

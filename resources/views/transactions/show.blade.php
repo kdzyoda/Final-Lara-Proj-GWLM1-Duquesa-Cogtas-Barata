@@ -5,8 +5,9 @@
 
     <div class="store-page record-details space-y-4">
         @error('stock')
-        <p class="text-red-600">{{ $message }}</p>
+            <p class="text-red-600">{{ $message }}</p>
         @enderror
+
         <div class="bg-white shadow rounded-lg p-4">
             <p><strong>Type:</strong> {{ $transaction->transaction_type }}</p>
             <p><strong>Branch:</strong> {{ $transaction->shift->branch->name }}</p>
@@ -38,6 +39,30 @@
             </table>
         </div>
 
+        <div class="bg-white shadow rounded-lg p-4 space-y-2">
+            <h3 class="font-semibold">Notes</h3>
+
+            @foreach ($transaction->notes as $note)
+                <div class="flex justify-between">
+                    <p>{{ $note->note }} ({{ $note->user->name }})</p>
+                    @can('delete-records')
+                        <form method="POST" action="{{ route('notes.destroy', $note) }}" onsubmit="return confirm('Delete this note?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="text-red-600">Delete</button>
+                        </form>
+                    @endcan
+                </div>
+            @endforeach
+
+            <form method="POST" action="{{ route('notes.store', $transaction) }}" class="flex gap-2">
+                @csrf
+                <input type="text" name="note" maxlength="255" placeholder="Add a note" class="flex-1 rounded-md border-gray-300">
+                <x-primary-button>Add</x-primary-button>
+            </form>
+            <x-input-error :messages="$errors->get('note')" />
+        </div>
+
         <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
         <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
 
@@ -55,6 +80,12 @@
 
                     <h2 id="delete-transaction-title" class="text-lg font-semibold text-gray-900">Delete {{ $transaction->transaction_number }}?</h2>
                     <p class="mt-2 text-gray-600">This cannot be undone.</p>
+            <x-modal name="delete-transaction">
+                <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6">
+                    @csrf
+                    @method('DELETE')
+
+                    <p class="text-lg">Delete {{ $transaction->transaction_number }}? This cannot be undone.</p>
 
                     <div class="mt-4 flex justify-end gap-2">
                         <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
