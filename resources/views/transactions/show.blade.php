@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800">{{ $transaction->transaction_number }}</h2>
     </x-slot>
 
-    <div class="max-w-7xl mx-auto py-6 px-4 space-y-4">
+    <div class="store-page record-details space-y-4">
         @error('stock')
             <p class="text-red-600">{{ $message }}</p>
         @enderror
@@ -17,7 +17,7 @@
         </div>
 
         <div class="bg-white shadow rounded-lg overflow-x-auto">
-            <table class="min-w-full text-sm text-left">
+            <table class="store-table min-w-full text-sm text-left">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="p-3">Product</th>
@@ -29,10 +29,10 @@
                 <tbody>
                     @foreach ($transaction->items as $item)
                         <tr class="border-t">
-                            <td class="p-3">{{ $item->product->name }}</td>
-                            <td class="p-3 text-right">{{ $item->quantity }}</td>
-                            <td class="p-3 text-right">₱{{ number_format($item->unit_price, 2) }}</td>
-                            <td class="p-3 text-right">₱{{ number_format($item->quantity * $item->unit_price, 2) }}</td>
+                            <td data-label="Product" class="p-3">{{ $item->product->name }}</td>
+                            <td data-label="Quantity" class="p-3 text-right">{{ $item->quantity }}</td>
+                            <td data-label="Unit price" class="p-3 text-right">₱{{ number_format($item->unit_price, 2) }}</td>
+                            <td data-label="Subtotal" class="p-3 text-right">₱{{ number_format($item->quantity * $item->unit_price, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -73,6 +73,13 @@
                 </x-danger-button>
             </div>
 
+            <x-modal name="delete-transaction" maxWidth="md" focusable>
+                <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6" role="dialog" aria-modal="true" aria-labelledby="delete-transaction-title">
+                    @csrf
+                    @method('DELETE')
+
+                    <h2 id="delete-transaction-title" class="text-lg font-semibold text-gray-900">Delete {{ $transaction->transaction_number }}?</h2>
+                    <p class="mt-2 text-gray-600">This cannot be undone.</p>
             <x-modal name="delete-transaction">
                 <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6">
                     @csrf

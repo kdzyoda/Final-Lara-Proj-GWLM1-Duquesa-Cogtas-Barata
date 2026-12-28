@@ -1,7 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800">Branch Stock</h2>
+            <div>
+                <h2 class="font-semibold text-xl text-gray-800">Branch Stock</h2>
+                <p class="text-sm">Monitor stock levels in every branch.</p>
+            </div>
             @if ($isAdmin)
                 <a href="{{ route('branch-stocks.create', ['branch_id' => $branchId ?: null]) }}"
                    class="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
@@ -11,8 +14,8 @@
         </div>
     </x-slot>
 
-    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-5">
-        <form method="GET" action="{{ route('branch-stocks.index') }}" class="flex flex-wrap items-center gap-2">
+    <div class="store-page space-y-5">
+        <form method="GET" action="{{ route('branch-stocks.index') }}" class="store-filters" role="search">
             <label for="search" class="sr-only">Search by product name, SKU or barcode</label>
             <x-text-input type="search" id="search" name="search" :value="$search"
                           placeholder="Product, SKU or barcode" class="w-full sm:max-w-xs" />
@@ -32,7 +35,7 @@
             <a href="{{ route('branch-stocks.index') }}" class="px-4 py-2 border rounded-md bg-white">Clear</a>
         </form>
 
-        <nav aria-label="Filter stock by status" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <nav aria-label="Filter stock by status" class="stock-filters grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach (['' => 'All records'] + \App\Models\BranchStock::STATUSES as $key => $label)
                 <a href="{{ route('branch-stocks.index', ['search' => $search !== '' ? $search : null, 'branch_id' => $branchId ?: null, 'status' => $key ?: null]) }}"
                    @if ($status === $key) aria-current="page" @endif
@@ -56,7 +59,7 @@
         </nav>
 
         <div class="rounded-lg bg-white shadow-sm overflow-x-auto">
-            <table class="min-w-full text-sm text-left">
+            <table class="store-table min-w-full text-sm text-left">
                 <thead class="bg-gray-50 text-gray-700 whitespace-nowrap">
                     <tr>
                         <th scope="col" class="px-4 py-3">Product</th>
@@ -72,17 +75,17 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($stocks as $stock)
                         <tr>
-                            <th scope="row" class="px-4 py-3 font-medium">
+                            <th data-label="Product" scope="row" class="px-4 py-3 font-medium">
                                 <a href="{{ route('products.show', $stock->product) }}" class="text-indigo-700 hover:underline">{{ $stock->product->name }}</a>
                                 <span class="block text-xs text-gray-500">{{ $stock->product->sku }}</span>
                             </th>
-                            <td class="px-4 py-3">{{ $stock->branch->name }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $stock->product->unit->abbreviation }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $stock->product->unit->abbreviation }}</td>
-                            <td class="px-4 py-3"><x-stock-status :stock="$stock" /></td>
+                            <td data-label="Branch" class="px-4 py-3">{{ $stock->branch->name }}</td>
+                            <td data-label="On hand" class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $stock->product->unit->abbreviation }}</td>
+                            <td data-label="Reorder level" class="px-4 py-3 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $stock->product->unit->abbreviation }}</td>
+                            <td data-label="Status" class="px-4 py-3"><x-stock-status :stock="$stock" /></td>
                             @if ($isAdmin)
-                                <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('branch-stocks.edit', $stock) }}" class="text-indigo-700 hover:underline whitespace-nowrap">Edit level</a>
+                                <td data-label="Actions" class="row-actions px-4 py-3 text-right">
+                                    <a href="{{ route('branch-stocks.edit', $stock) }}" class="edit-level whitespace-nowrap">Edit level</a>
                                 </td>
                             @endif
                         </tr>

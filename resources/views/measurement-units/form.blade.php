@@ -3,9 +3,10 @@
         <h2 class="font-semibold text-xl text-gray-800">{{ $unit->exists ? 'Edit Measurement Unit' : 'Add Measurement Unit' }}</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto px-4 py-6">
+    <div class="store-page store-editor">
         <form method="POST" action="{{ $unit->exists ? route('measurement-units.update', $unit) : route('measurement-units.store') }}"
-              class="bg-white rounded-lg shadow-sm p-6 space-y-5">
+              class="store-form bg-white shadow-sm p-6 form-grid">
+            <x-form-heading>{{ $unit->exists ? 'Edit Measurement Unit' : 'Add Measurement Unit' }}</x-form-heading>
             @csrf
             @if ($unit->exists)
                 @method('PUT')
@@ -27,7 +28,7 @@
                 <x-input-error :messages="$errors->get('abbreviation')" class="mt-1" />
                 <p class="mt-2 text-sm text-gray-500">Shown next to stock quantities and reorder levels.</p>
             </div>
-            <div class="flex items-center justify-end gap-4">
+            <div class="col-span-full flex flex-wrap items-center justify-end gap-4">
                 <a href="{{ route('measurement-units.index') }}" class="text-sm text-gray-600 hover:underline">Cancel</a>
                 <x-primary-button>{{ $unit->exists ? 'Save Changes' : 'Add Unit' }}</x-primary-button>
             </div>

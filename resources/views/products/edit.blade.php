@@ -3,8 +3,9 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Product</h2>
     </x-slot>
 
-    <div class="py-6 max-w-xl mx-auto px-4">
-        <form method="POST" action="{{ route('products.update', $product) }}" class="bg-white p-6 rounded-lg shadow-sm space-y-4">
+    <div class="store-page store-editor">
+        <form method="POST" action="{{ route('products.update', $product) }}" class="store-form bg-white shadow-sm p-6 form-grid">
+            <x-form-heading>Edit Product</x-form-heading>
             @csrf
             @method('PUT')
 
@@ -23,7 +24,7 @@
             @include('products.category-select')
             @include('products.unit-select')
 
-            <div class="flex gap-2">
+            <div class="col-span-full flex justify-end gap-2">
                 <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md">Update</button>
                 <a href="{{ route('products.index') }}" class="px-4 py-2 border rounded-md">Cancel</a>
             </div>

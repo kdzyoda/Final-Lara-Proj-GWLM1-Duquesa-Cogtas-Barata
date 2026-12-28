@@ -3,11 +3,12 @@
         <h2 class="font-semibold text-xl text-gray-800">Add Product to Branch</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
+    <div class="store-page store-editor space-y-5">
         <a href="{{ route('branch-stocks.index') }}" class="text-sm font-medium text-indigo-700 hover:underline">
             &larr; Back to Branch Stock
         </a>
-        <div class="bg-white rounded-lg shadow-sm p-6 space-y-5">
+        <div class="store-form bg-white shadow-sm p-6 space-y-4">
+            <x-form-heading>Add Product to Branch</x-form-heading>
             @if ($branch)
                 <form method="GET" action="{{ route('branch-stocks.create') }}">
                     <x-input-label for="branch_id" value="Branch" />

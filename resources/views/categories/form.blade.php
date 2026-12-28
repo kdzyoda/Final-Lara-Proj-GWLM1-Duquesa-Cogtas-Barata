@@ -3,9 +3,10 @@
         <h2 class="font-semibold text-xl text-gray-800">{{ $category->exists ? 'Edit Category' : 'Add Category' }}</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto px-4 py-6">
+    <div class="store-page store-editor">
         <form action="{{ $category->exists ? route('categories.update', $category) : route('categories.store') }}"
-              method="POST" class="bg-white rounded-lg shadow-sm p-6 space-y-5">
+              method="POST" class="store-form bg-white shadow-sm p-6 form-grid">
+            <x-form-heading>{{ $category->exists ? 'Edit Category' : 'Add Category' }}</x-form-heading>
             @csrf
             @if ($category->exists)
                 @method('PUT')
@@ -15,7 +16,7 @@
                 <x-text-input id="name" name="name" class="mt-1 w-full" :value="old('name', $category->name)" maxlength="100" required />
                 <x-input-error :messages="$errors->get('name')" class="mt-1" />
             </div>
-            <div>
+            <div class="col-span-full">
                 <x-input-label for="description" value="Description (optional)" />
                 <textarea id="description" name="description" rows="3" maxlength="255"
                           class="mt-1 w-full rounded-md border-gray-300 shadow-sm">{{ old('description', $category->description) }}</textarea>
@@ -30,7 +31,7 @@
                 <p class="mt-2 text-sm text-gray-500">Inactive categories keep their existing products and cannot be assigned to new ones.</p>
                 <x-input-error :messages="$errors->get('is_active')" class="mt-1" />
             </div>
-            <div class="flex items-center justify-end gap-4">
+            <div class="col-span-full flex flex-wrap items-center justify-end gap-4">
                 <a href="{{ route('categories.index') }}" class="text-sm text-gray-600 hover:underline">Cancel</a>
                 <x-primary-button>{{ $category->exists ? 'Save Changes' : 'Add Category' }}</x-primary-button>
             </div>

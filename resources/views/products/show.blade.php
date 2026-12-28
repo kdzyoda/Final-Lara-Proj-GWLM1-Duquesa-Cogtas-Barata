@@ -3,8 +3,8 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Product Details</h2>
     </x-slot>
 
-    <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-5">
-        <a href="{{ route('products.index', request()->only('search', 'page')) }}"
+    <div class="store-page record-details max-w-4xl space-y-5">
+        <a href="{{ route('products.index', request()->only('search', 'category_id', 'page')) }}"
            class="inline-flex items-center gap-2 text-sm font-medium text-indigo-700 hover:underline">
             <span aria-hidden="true">&larr;</span> Back to Products
         </a>
@@ -21,7 +21,7 @@
                     </a>
                 @endif
             </div>
-            <dl class="grid gap-5 sm:grid-cols-2 md:grid-cols-4 border-t border-gray-100 p-6 text-sm">
+            <dl class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 border-t border-gray-100 p-6 text-sm">
                 <div>
                     <dt class="text-gray-500">SKU</dt>
                     <dd class="mt-1 font-medium text-gray-900 break-all">{{ $product->sku }}</dd>
@@ -47,7 +47,7 @@
                 <p class="px-6 pb-6 text-sm text-gray-600">No stock records are available for this product.</p>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left" aria-labelledby="stock-heading">
+                    <table class="store-table w-full text-sm text-left" aria-labelledby="stock-heading">
                         <thead class="bg-gray-50 text-gray-600 whitespace-nowrap">
                             <tr>
                                 <th scope="col" class="px-6 py-3">Branch</th>
@@ -59,13 +59,13 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($branchStocks as $stock)
                                 <tr>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900">
+                                    <th data-label="Branch" scope="row" class="px-6 py-4 font-medium text-gray-900">
                                         {{ $stock->branch->name }}
                                         <span class="block text-xs text-gray-500">{{ $stock->branch->code }}</span>
                                     </th>
-                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $product->unit->abbreviation }}</td>
-                                    <td class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $product->unit->abbreviation }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-xs font-semibold">
+                                    <td data-label="On hand" class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->quantity, 2) }} {{ $product->unit->abbreviation }}</td>
+                                    <td data-label="Reorder level" class="px-4 py-4 text-right tabular-nums whitespace-nowrap">{{ number_format($stock->reorder_level, 2) }} {{ $product->unit->abbreviation }}</td>
+                                    <td data-label="Status" class="px-6 py-4 whitespace-nowrap text-xs font-semibold">
                                         <x-stock-status :stock="$stock" />
                                     </td>
                                 </tr>
