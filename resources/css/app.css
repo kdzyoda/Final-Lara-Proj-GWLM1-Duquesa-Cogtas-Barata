@@ -1198,14 +1198,19 @@ body:has(nav) main .store-page .bg-gray-800:hover { background: #07596a; }
 }
 
 
-/* Unified Green Palette Overrides Across All Pages */
+/* Unified #152821 & Green Palette Overrides Across All Pages */
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) .min-h-screen {
+    --catalog-teal: #152821 !important;
+    --catalog-ink: #152821 !important;
+    background: #f3f8f5 !important;
+}
 body:has(nav) header.bg-white,
 body:has(.dashboard) header.bg-white,
 body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white,
 body:has(.product-create) header.bg-white,
 body:has(.category-catalog) header.bg-white {
-    background: linear-gradient(110deg, #183123 0%, #2D6A4F 58%, #489371 100%) !important;
-    box-shadow: 0 8px 22px rgba(17, 34, 24, 0.2) !important;
+    background: linear-gradient(110deg, #152821 0%, #244737 58%, #3B7358 100%) !important;
+    box-shadow: 0 8px 22px rgba(21, 40, 33, 0.22) !important;
 }
 body:has(nav) header.bg-white::after,
 body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white::after {
@@ -1218,19 +1223,79 @@ body:has(nav) header.bg-white p {
 body:has(nav) thead,
 body:has(nav) thead tr,
 body:has(nav) thead th {
-    background: #183123 !important;
+    background: #152821 !important;
 }
 body:has(nav) thead th,
 body:has(nav) thead th a {
-    color: #d1fae5 !important;
+    color: #e2f5ec !important;
 }
+/* Primary buttons, Search, Add, Clear, View, and section borders -> #152821 */
 body:has(nav) main .bg-gray-800,
 body:has(nav) main .bg-gray-700,
-body:has(nav) main .bg-indigo-600 {
-    background: #2D6A4F !important;
+body:has(nav) main .bg-indigo-600,
+.product-toolbar :is(a, button):not(.product-clear),
+.store-page .product-toolbar :is(a, button):not(.product-clear) {
+    background: #152821 !important;
+    border-color: #152821 !important;
+    color: #ffffff !important;
 }
 body:has(nav) main .bg-gray-800:hover,
 body:has(nav) main .bg-gray-700:hover,
-body:has(nav) main .bg-indigo-600:hover {
-    background: #1E4631 !important;
+body:has(nav) main .bg-indigo-600:hover,
+.product-toolbar :is(a, button):hover {
+    background: #234237 !important;
+    border-color: #152821 !important;
+    color: #ffffff !important;
+}
+.product-toolbar .product-clear {
+    background: #ffffff !important;
+    border: 1.5px solid #152821 !important;
+    color: #152821 !important;
+}
+.product-toolbar .product-clear:hover {
+    background: #152821 !important;
+    color: #ffffff !important;
+}
+.product-toolbar :is(input, select):focus {
+    --tw-ring-color: #152821 !important;
+    border-color: #152821 !important;
+}
+.product-actions > a,
+.product-actions > a + a,
+.category-actions a,
+.store-table .row-actions > a,
+.store-table .row-actions > a + a,
+.store-table .row-actions > .edit-level,
+body:has(nav) main .text-indigo-600,
+body:has(nav) main .text-indigo-700,
+body:has(nav) main .text-indigo-800,
+body:has(nav) main table a:not([class*="bg-"]):not([class*="text-red"]) {
+    color: #152821 !important;
+    border-color: #152821 !important;
+}
+.category-actions a,
+.store-table .row-actions a[class*="border"],
+body:has(nav) main table a.border {
+    border: 1.5px solid #152821 !important;
+    color: #152821 !important;
+}
+.category-actions a:hover,
+.store-table .row-actions a[class*="border"]:hover,
+body:has(nav) main table a.border:hover {
+    background: #152821 !important;
+    color: #ffffff !important;
+}
+.stock-filters > a {
+    background: linear-gradient(135deg, #152821, #244737) !important;
+}
+.stock-filters > a:nth-child(3n+2) {
+    background: linear-gradient(135deg, #1E3B2F, #2D6A4F) !important;
+}
+.stock-filters > a:nth-child(3n) {
+    background: linear-gradient(135deg, #244737, #387D5E) !important;
+}
+body:has(nav) main .bg-white.shadow,
+body:has(nav) main .bg-white.shadow-sm,
+.product-table {
+    border: 1px solid #15282122 !important;
 }

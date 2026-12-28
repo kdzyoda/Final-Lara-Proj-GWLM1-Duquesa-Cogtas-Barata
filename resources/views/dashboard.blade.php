@@ -8,7 +8,7 @@
                 <p class="text-sm text-emerald-100 mt-1">
                     Signed in as <span class="font-semibold text-white">{{ $user->name }}</span>
                     &middot;
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $user->isAdmin() ? 'bg-white text-[#183123]' : 'bg-[#F37021] text-white' }}">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $user->isAdmin() ? 'bg-white text-[#152821]' : 'bg-[#152821] text-white border border-white/30' }}">
                         {{ $user->role }}
                     </span>
                     &middot;
@@ -32,7 +32,7 @@
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                        <a href="{{ route('transactions.create') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-[#F37021] hover:bg-orange-600 text-white text-center shadow transition">
+                        <a href="{{ route('transactions.create') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-[#152821] hover:bg-[#1E3B2F] border border-white/25 text-white text-center shadow transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
@@ -66,31 +66,31 @@
                 </div>
             </div>
 
-            {{-- Summary Cards (Harmonized Green Shades) --}}
+            {{-- Summary Cards (#152821 Section Border) --}}
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#183123]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Organizations</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['organizations'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['organizations'] }}</div>
                 </div>
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#1E4631]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Products</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['products'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['products'] }}</div>
                 </div>
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#2D6A4F]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Branch Stocks</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['branch_stocks'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['branch_stocks'] }}</div>
                 </div>
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#387D5E]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Shifts</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['shifts'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['shifts'] }}</div>
                 </div>
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#489371]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Transactions</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['transactions'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['transactions'] }}</div>
                 </div>
-                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border-t-4 border-[#5CA986]">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
                     <div class="text-xs font-bold text-gray-500 uppercase">Audit Logs</div>
-                    <div class="mt-1 text-2xl font-extrabold text-gray-900">{{ $stats['audit_logs'] }}</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['audit_logs'] }}</div>
                 </div>
             </div>
 
@@ -172,7 +172,7 @@
                                 <tr>
                                     <td class="px-4 py-2.5 font-semibold text-gray-900">{{ $txn->transaction_number }}</td>
                                     <td class="px-4 py-2.5">
-                                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold {{ $txn->transaction_type === 'sale' ? 'bg-orange-100 text-[#F37021]' : ($txn->transaction_type === 'stock_in' ? 'bg-emerald-100 text-[#1E4631]' : 'bg-red-100 text-[#EE2526]') }}">
+                                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold {{ $txn->transaction_type === 'sale' ? 'bg-emerald-100 text-[#152821]' : ($txn->transaction_type === 'stock_in' ? 'bg-emerald-200/70 text-[#152821]' : 'bg-gray-100 text-[#152821]') }}">
                                             {{ ucwords(str_replace('_', ' ', $txn->transaction_type)) }}
                                         </span>
                                     </td>
@@ -237,7 +237,7 @@
                         labels: txnData.labels,
                         datasets: [{
                             data: txnData.counts,
-                            backgroundColor: ['#1E4631', '#489371', '#74BE9C', '#F37021'],
+                            backgroundColor: ['#152821', '#2D6A4F', '#5CA986', '#95D5B2'],
                             borderWidth: 2,
                             borderColor: '#ffffff'
                         }]
