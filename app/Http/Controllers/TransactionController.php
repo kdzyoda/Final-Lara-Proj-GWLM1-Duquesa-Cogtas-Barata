@@ -16,7 +16,11 @@ class TransactionController extends Controller
 {
     public function index(Request $request)
     {
+    $user = $request->user();
+
     $transactions = Transaction::with(['shift.branch', 'items', 'postedBy'])
+        ->when(! $user->isAdmin(), fn ($query) =>
+            $query->whereHas('shift', fn ($shift) => $shift->where('branch_id', $user->branch_id)))
         ->when($request->filled('search'), fn ($query) =>
             $query->where('transaction_number', 'like', '%' . $request->search . '%'))
         ->when($request->filled('type'), fn ($query) =>
@@ -28,9 +32,14 @@ class TransactionController extends Controller
     return view('transactions.index', compact('transactions'));
     }
 
-    public function show(Transaction $transaction)
+    public function show(Request $request, Transaction $transaction)
    {
     $transaction->load(['shift.branch', 'items.product', 'postedBy']);
+
+    abort_unless(
+        $request->user()->isAdmin() || $transaction->shift?->branch_id === $request->user()->branch_id,
+        403
+    );
 
     return view('transactions.show', compact('transaction'));
    }

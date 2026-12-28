@@ -80,12 +80,6 @@
 
                     <h2 id="delete-transaction-title" class="text-lg font-semibold text-gray-900">Delete {{ $transaction->transaction_number }}?</h2>
                     <p class="mt-2 text-gray-600">This cannot be undone.</p>
-            <x-modal name="delete-transaction">
-                <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="p-6">
-                    @csrf
-                    @method('DELETE')
-
-                    <p class="text-lg">Delete {{ $transaction->transaction_number }}? This cannot be undone.</p>
 
                     <div class="mt-4 flex justify-end gap-2">
                         <x-secondary-button x-on:click="$dispatch('close')">Cancel</x-secondary-button>
