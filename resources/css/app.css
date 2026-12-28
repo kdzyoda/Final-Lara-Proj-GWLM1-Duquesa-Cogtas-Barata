@@ -2,15 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Store theme: signed-in pages only (the login page has no <nav>) */
-body:has(nav) .min-h-screen { display:flow-root; background:#f2f5fa; }
+/* Store theme: 7-Eleven Ampayon 24/7 Retail UI */
+body:has(nav) .min-h-screen { display:flow-root; background:#f3f8f5; }
 body:has(nav) main { display:flow-root; }
 
 /* Shared navigation on desktop and mobile */
 .min-h-screen > nav.bg-white {
     font-family: Figtree, "Segoe UI", sans-serif;
-    background: linear-gradient(170deg, #082549, #031a39 60%, #062144);
-    box-shadow: 3px 0 14px #031a3912;
+    background: linear-gradient(175deg, #00703C, #004E2A 65%, #003D21);
+    box-shadow: 3px 0 18px #003D2126;
+    border-top: 4px solid #F37021;
 }
 .min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button) {
     display: flex;
@@ -25,15 +26,16 @@ body:has(nav) main { display:flow-root; }
 .min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a) {
     padding: clamp(.6rem, .74vw, .875rem) .875rem;
     border: 0;
-    border-radius: .65rem;
+    border-radius: .75rem;
 }
-.min-h-screen > nav.bg-white .border-t .font-medium { color: #c9d4ea; }
-.min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button):hover { background-color: #ffffff15; }
+.min-h-screen > nav.bg-white .border-t .font-medium { color: #d1fae5; }
+.min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button):hover { background-color: #ffffff1a; }
 .min-h-screen > nav.bg-white a.border-indigo-400 {
-    background: linear-gradient(110deg, #007eac, #00759e);
+    background: linear-gradient(110deg, #F37021, #E05A12);
+    box-shadow: 0 4px 12px #F3702140;
 }
 .min-h-screen > nav.bg-white :is(a, button):focus-visible {
-    outline: 2px solid #ffc73a;
+    outline: 2px solid #FBBF24;
     outline-offset: 2px;
 }
 .min-h-screen > nav.bg-white .shrink-0 svg {
@@ -125,34 +127,35 @@ body:has(nav) main { display:flow-root; }
 }
 
 /* Title banner */
-body:has(nav) header.bg-white { position:relative; top:1.25rem; overflow:hidden; margin:0 1.5rem 1.25rem; padding:.6rem 0; border-radius:1rem; background:linear-gradient(110deg,#1d4e89,#0e8fa8); box-shadow:0 8px 20px rgba(20,33,61,.25); }
-body:has(nav) header.bg-white::after { content:"🏪"; position:absolute; right:14rem; top:-1.2rem; font-size:7rem; opacity:.18; transform:rotate(-12deg); pointer-events:none; }
+body:has(nav) header.bg-white { position:relative; top:1.25rem; overflow:hidden; margin:0 1.5rem 1.25rem; padding:.6rem 0; border-radius:1rem; background:linear-gradient(110deg,#183123,#2D6A4F 58%,#489371); box-shadow:0 8px 20px rgba(17,34,24,.22); }
+body:has(nav) header.bg-white::after { content:none; }
 .min-h-screen > header.bg-white h2 {
     color: white;
     font-size: clamp(1.5rem, 1.75vw, 2rem);
     line-height: 1.25;
     font-weight: 700;
 }
-.min-h-screen > header.bg-white p { margin-top: .18rem; color: white; }
-body:has(nav) header.bg-white a[class], body:has(nav) header.bg-white button[class] { position:relative; z-index:1; background:#fff; color:#1d4e89; }
+.min-h-screen > header.bg-white p { margin-top: .18rem; color: #d1fae5; }
+body:has(nav) header.bg-white a[class], body:has(nav) header.bg-white button[class] { position:relative; z-index:1; background:#fff; color:#1E4631; }
 
 /* Cards */
-body:has(nav) main .bg-white.shadow, body:has(nav) main .bg-white.shadow-sm { border-radius:1rem; box-shadow:0 4px 16px rgba(20,33,61,.10); }
-.stock-filters > a { position:relative; overflow:hidden; border:0; background:linear-gradient(135deg,#0e8fa8,#155e75); }
-.stock-filters > a:nth-child(3n+2) { background:linear-gradient(135deg,#0f766e,#134e4a); }
-.stock-filters > a:nth-child(3n) { background:linear-gradient(135deg,#be123c,#881337); }
+body:has(nav) main .bg-white.shadow, body:has(nav) main .bg-white.shadow-sm { border-radius:1rem; box-shadow:0 4px 16px rgba(17,34,24,.08); }
+.stock-filters > a { position:relative; overflow:hidden; border:0; background:linear-gradient(135deg,#2D6A4F,#1E4631); }
+.stock-filters > a:nth-child(3n+2) { background:linear-gradient(135deg,#387D5E,#24553B); }
+.stock-filters > a:nth-child(3n) { background:linear-gradient(135deg,#489371,#2D6A4F); }
 .stock-filters > a * { color:#fff; }
 .stock-filters > a::after { content:""; position:absolute; right:-1.2rem; bottom:-1.6rem; width:5rem; height:5rem; border-radius:50%; background:rgba(255,255,255,.14); }
 
 /* Tables */
-body:has(nav) thead, body:has(nav) thead tr, body:has(nav) thead th { background:#14213d; }
-body:has(nav) thead th, body:has(nav) thead th a { color:#ffd166; }
-body:has(nav) tbody tr:nth-child(even) { background:#f8fafd; }
-body:has(nav) tbody tr:hover { background:#eaf4f8; }
+body:has(nav) thead, body:has(nav) thead tr, body:has(nav) thead th { background:#183123; }
+body:has(nav) thead th, body:has(nav) thead th a { color:#d1fae5; }
+body:has(nav) tbody tr:nth-child(even) { background:#f6faf7; }
+body:has(nav) tbody tr:hover { background:#e8f5ee; }
 
 /* Buttons and links */
-body:has(nav) main .bg-gray-800, body:has(nav) main .bg-gray-700, body:has(nav) main .bg-indigo-600 { background:#0b7285; border-color:transparent; }
-body:has(nav) main .text-indigo-600, body:has(nav) main .text-indigo-700, body:has(nav) main .text-indigo-800 { color:#0b7285; }
+body:has(nav) main .bg-gray-800, body:has(nav) main .bg-gray-700, body:has(nav) main .bg-indigo-600 { background:#2D6A4F; border-color:transparent; }
+body:has(nav) main .bg-gray-800:hover, body:has(nav) main .bg-gray-700:hover, body:has(nav) main .bg-indigo-600:hover { background:#1E4631; }
+body:has(nav) main .text-indigo-600, body:has(nav) main .text-indigo-700, body:has(nav) main .text-indigo-800 { color:#2D6A4F; }
 
 /* Dashboard only */
 body:has(.dashboard) {
@@ -1192,4 +1195,107 @@ body:has(nav) main .store-page .bg-gray-800:hover { background: #07596a; }
     .form-heading svg { width: 2rem; }
     .store-filters select { flex-basis: 100%; }
     .stock-filters > a { padding-inline: .7rem; }
+}
+
+
+/* Unified #152821 & Green Palette Overrides Across All Pages */
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) .min-h-screen {
+    --catalog-teal: #152821 !important;
+    --catalog-ink: #152821 !important;
+    background: #f3f8f5 !important;
+}
+body:has(nav) header.bg-white,
+body:has(.dashboard) header.bg-white,
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white,
+body:has(.product-create) header.bg-white,
+body:has(.category-catalog) header.bg-white {
+    background: linear-gradient(110deg, #152821 0%, #244737 58%, #3B7358 100%) !important;
+    box-shadow: 0 8px 22px rgba(21, 40, 33, 0.22) !important;
+}
+body:has(nav) header.bg-white::after,
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white::after {
+    content: none !important;
+}
+body:has(nav) header.bg-white h2,
+body:has(nav) header.bg-white p {
+    color: #ffffff !important;
+}
+body:has(nav) thead,
+body:has(nav) thead tr,
+body:has(nav) thead th {
+    background: #152821 !important;
+}
+body:has(nav) thead th,
+body:has(nav) thead th a {
+    color: #e2f5ec !important;
+}
+/* Primary buttons, Search, Add, Clear, View, and section borders -> #152821 */
+body:has(nav) main .bg-gray-800,
+body:has(nav) main .bg-gray-700,
+body:has(nav) main .bg-indigo-600,
+.product-toolbar :is(a, button):not(.product-clear),
+.store-page .product-toolbar :is(a, button):not(.product-clear) {
+    background: #152821 !important;
+    border-color: #152821 !important;
+    color: #ffffff !important;
+}
+body:has(nav) main .bg-gray-800:hover,
+body:has(nav) main .bg-gray-700:hover,
+body:has(nav) main .bg-indigo-600:hover,
+.product-toolbar :is(a, button):hover {
+    background: #234237 !important;
+    border-color: #152821 !important;
+    color: #ffffff !important;
+}
+.product-toolbar .product-clear {
+    background: #ffffff !important;
+    border: 1.5px solid #152821 !important;
+    color: #152821 !important;
+}
+.product-toolbar .product-clear:hover {
+    background: #152821 !important;
+    color: #ffffff !important;
+}
+.product-toolbar :is(input, select):focus {
+    --tw-ring-color: #152821 !important;
+    border-color: #152821 !important;
+}
+.product-actions > a,
+.product-actions > a + a,
+.category-actions a,
+.store-table .row-actions > a,
+.store-table .row-actions > a + a,
+.store-table .row-actions > .edit-level,
+body:has(nav) main .text-indigo-600,
+body:has(nav) main .text-indigo-700,
+body:has(nav) main .text-indigo-800,
+body:has(nav) main table a:not([class*="bg-"]):not([class*="text-red"]) {
+    color: #152821 !important;
+    border-color: #152821 !important;
+}
+.category-actions a,
+.store-table .row-actions a[class*="border"],
+body:has(nav) main table a.border {
+    border: 1.5px solid #152821 !important;
+    color: #152821 !important;
+}
+.category-actions a:hover,
+.store-table .row-actions a[class*="border"]:hover,
+body:has(nav) main table a.border:hover {
+    background: #152821 !important;
+    color: #ffffff !important;
+}
+.stock-filters > a {
+    background: linear-gradient(135deg, #152821, #244737) !important;
+}
+.stock-filters > a:nth-child(3n+2) {
+    background: linear-gradient(135deg, #1E3B2F, #2D6A4F) !important;
+}
+.stock-filters > a:nth-child(3n) {
+    background: linear-gradient(135deg, #244737, #387D5E) !important;
+}
+body:has(nav) main .bg-white.shadow,
+body:has(nav) main .bg-white.shadow-sm,
+.product-table {
+    border: 1px solid #15282122 !important;
 }

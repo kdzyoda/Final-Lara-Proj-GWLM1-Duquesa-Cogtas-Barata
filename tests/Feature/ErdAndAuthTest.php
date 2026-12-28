@@ -45,7 +45,7 @@ class ErdAndAuthTest extends TestCase
         $this->assertGreaterThanOrEqual(10, TransactionItem::count());
         $this->assertGreaterThanOrEqual(2, AuditLog::count());
 
-        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
+        $admin = User::where('email', 'admin@inventorysales.test')->firstOrFail();
         $this->assertNotNull($admin->branch);
         $this->assertSame('BR-MAIN', $admin->branch->code);
 
@@ -67,7 +67,7 @@ class ErdAndAuthTest extends TestCase
         $this->seed();
 
         $response = $this->post('/login', [
-            'email' => 'admin@paddlerscoffee.test',
+            'email' => 'admin@inventorysales.test',
             'password' => 'password',
         ]);
 
@@ -92,7 +92,7 @@ class ErdAndAuthTest extends TestCase
 
         $response = $this->post('/register', [
             'name' => 'New Barista',
-            'email' => 'barista@paddlerscoffee.test',
+            'email' => 'staff@inventorysales.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
@@ -100,14 +100,14 @@ class ErdAndAuthTest extends TestCase
         $response->assertRedirect('/dashboard');
         $this->assertAuthenticated();
 
-        $staff = User::where('email', 'barista@paddlerscoffee.test')->firstOrFail();
+        $staff = User::where('email', 'staff@inventorysales.test')->firstOrFail();
         $this->assertSame('staff', $staff->role);
         $this->assertTrue($staff->isStaff());
         $this->assertFalse($staff->isAdmin());
         $this->assertFalse($staff->can('delete-records'));
         $this->assertNotNull($staff->branch_id);
 
-        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
+        $admin = User::where('email', 'admin@inventorysales.test')->firstOrFail();
         $this->assertTrue($admin->isAdmin());
         $this->assertTrue($admin->can('delete-records'));
     }
@@ -117,7 +117,7 @@ class ErdAndAuthTest extends TestCase
         $this->withoutVite();
         $this->seed();
 
-        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
+        $admin = User::where('email', 'admin@inventorysales.test')->firstOrFail();
 
         $response = $this->actingAs($admin)->get('/dashboard');
 

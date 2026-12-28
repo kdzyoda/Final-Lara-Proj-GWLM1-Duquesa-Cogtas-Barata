@@ -1,315 +1,254 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="dashboard-banner">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2>{{ __('Multi-Branch Inventory & Sales Dashboard') }}</h2>
-                <p class="text-sm">
-                    Welcome, {{ $user->name }} &middot;
-                    <span>{{ $user->role }}</span>
-                    &middot; Branch: {{ $user->branch?->name ?? 'Unassigned' }}
+                <h2 class="font-extrabold text-xl text-white leading-tight">
+                    {{ __('Operations Dashboard') }}
+                </h2>
+                <p class="text-sm text-emerald-100 mt-1">
+                    Signed in as <span class="font-semibold text-white">{{ $user->name }}</span>
+                    &middot;
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $user->isAdmin() ? 'bg-white text-[#152821]' : 'bg-[#152821] text-white border border-white/30' }}">
+                        {{ $user->role }}
+                    </span>
+                    &middot;
+                    Branch: <span class="font-semibold text-white">{{ $user->branch?->name ?? 'All Branches' }}</span>
                 </p>
             </div>
-            <svg class="storefront" viewBox="0 0 140 130" aria-hidden="true">
-                <defs>
-                    <linearGradient id="wall" x2="0" y2="1">
-                        <stop stop-color="#fff"/><stop offset="1" stop-color="#71bedb"/>
-                    </linearGradient>
-                    <linearGradient id="glass" x2="1" y2="1">
-                        <stop stop-color="#0a4367"/><stop offset="1" stop-color="#4cb4d1"/>
-                    </linearGradient>
-                    <linearGradient id="awning" x2="0" y2="1">
-                        <stop stop-color="#ffc1a9"/><stop offset="1" stop-color="#dc7670"/>
-                    </linearGradient>
-                </defs>
-                <path stroke="#153e5b" stroke-width="6" d="M46 28v22m48-22v22"/>
-                <rect x="30" y="5" width="80" height="31" rx="5" fill="#f3fbff"/>
-                <text x="70" y="29" text-anchor="middle" fill="#12456d" font-size="25" font-weight="800">24/7</text>
-                <path d="M17 61h106l6 59H11Z" fill="url(#wall)"/>
-                <path fill="#174d70" d="M8 119h124v8H8zM24 76h38v44H24zM70 76h46v32H70z"/>
-                <path fill="url(#glass)" d="M28 78h13v39H28zM45 78h13v39H45zM74 78h38v26H74z"/>
-                <path fill="#d4f8ff" opacity=".7" d="m76 103 18-24h8l-18 24zm13 0 18-24h4l-18 24zM29 94l11-14v8l-11 14z"/>
-                <path fill="#c0eaf4" d="M68 106h50v4H68z"/>
-                <path d="M15 55h110l8 20q-9 13-18 0-9 13-18 0-9 13-18 0-9 13-18 0-9 13-18 0-9 13-18 0-9 13-18 0Z" fill="#f2fbff"/>
-                <path fill="#3594ba" d="M15 55h16l-6 20q-9 13-18 0zm32 0h15l-1 20q-9 13-18 0zm31 0h15l4 20q-9 13-18 0zm31 0h16l8 20q-9 13-18 0z"/>
-                <rect x="9" y="41" width="122" height="17" rx="4" fill="url(#awning)"/>
-            </svg>
         </div>
     </x-slot>
 
-    <div class="dashboard text-sm">
-        <dl class="dashboard-metrics">
-            @foreach ($stats as $key => $value)
-                <div class="metric metric-{{ $key }}">
-                    <dt>
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-                            @switch($key)
-                                @case('organizations')
-                                    <circle cx="12" cy="7" r="4"/><circle cx="4" cy="9" r="2.7"/><circle cx="20" cy="9" r="2.7"/>
-                                    <path d="M5 21v-2a7 7 0 0 1 14 0v2zM0 18v-1a4 4 0 0 1 7-3q-2 1-3 4zm24 0h-4q-1-3-3-4a4 4 0 0 1 7 3z"/>
-                                    @break
-                                @case('products')
-                                    <path fill-rule="evenodd" d="m12 1 10 5-10 5L2 6zm0 3L8 6l4 2 4-2zM2 8l9 4.5v10L2 18zm20 0-9 4.5v10l9-4.5z"/>
-                                    @break
-                                @case('branch_stocks')
-                                    <path fill-rule="evenodd" d="m1 8 11-7 11 7v14h-7v-2h3V10H5v10h3v2H1zM9 6v1.5h6V6zm0 8h6v8H9z"/>
-                                    @break
-                                @case('shifts')
-                                    <path d="M2 6h14l-3-3 2-2 7 6.5-7 6-2-2L16 9H2zm20 12H8l3 3-2 2-7-6.5 7-6 2 2L8 15h14z"/>
-                                    @break
-                                @case('transactions')
-                                    <path fill-rule="evenodd" d="M2 5a3 3 0 0 1 3-3h13v4H5a1 1 0 0 0 0 2h16v3h-6a4 4 0 0 0 0 8h6v3H5a3 3 0 0 1-3-3zm13 8h8v4h-8a2 2 0 0 1 0-4zm1 1a1 1 0 1 0 0 2 1 1 0 1 0 0-2"/>
-                                    @break
-                                @case('audit_logs')
-                                    <path fill-rule="evenodd" d="M7 4V2h9v4H7zM3 4h2v4h13V4h2v7a7 7 0 0 0-8 11H3zm3 6v2h9v-2zm0 4v2h5v-2z"/>
-                                    <path d="m14 18 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.5"/>
-                            @endswitch
-                        </svg>
-                        {{ ucwords(str_replace('_', ' ', $key)) }}
-                    </dt>
-                    <dd>{{ number_format($value) }}</dd>
-                </div>
-            @endforeach
-        </dl>
+    <div class="py-6">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            {{-- Store Control Center & Quick-Action Tiles (Vector SVG Icons Only) --}}
+            <div class="rounded-2xl bg-gradient-to-r from-[#183123] via-[#2D6A4F] to-[#489371] text-white shadow-lg overflow-hidden">
+                <div class="p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 text-xs font-bold uppercase tracking-wider mb-2">
+                            24/7 Perpetual Inventory
+                        </span>
+                        <h3 class="text-2xl font-extrabold tracking-tight">Store Control Center</h3>
+                        <p class="text-sm text-emerald-50 mt-1">Manage daily sales, stock receiving, shift turnover, and branch inventory.</p>
+                    </div>
 
-        <form method="GET" action="{{ route('dashboard') }}" class="dashboard-charts">
-            @if ($showAllShifts)
-                <input type="hidden" name="all_shifts" value="1">
-            @endif
-            <section class="dashboard-panel">
-                <div class="panel-heading">
-                    <h3>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6m7 6V8m7 12V3" stroke-width="4"/></svg>
-                        Branch Stock Levels vs Reorder Point
-                    </h3>
-                    @if ($branches->count() > 1)
-                        <select name="branch_id" aria-label="Stock chart branch" onchange="this.form.requestSubmit()">
-                            <option value="">All Branches</option>
-                            @foreach ($branches as $option)
-                                <option value="{{ $option->id }}" @selected($branch?->is($option))>{{ $option->name }}</option>
-                            @endforeach
-                        </select>
-                    @endif
-                </div>
-                <div class="stock-scroll">
-                    <div class="stock-plot">
-                        <canvas id="stockLevelsChart" role="img" aria-label="Stock quantities and reorder levels by product"></canvas>
-                        @if ($branchStocks->isEmpty())
-                            <p class="chart-empty">No stock records available.</p>
-                        @endif
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <a href="{{ route('transactions.create') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-[#152821] hover:bg-[#1E3B2F] border border-white/25 text-white text-center shadow transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            <span class="text-xs font-bold mt-1.5">New Transaction</span>
+                        </a>
+                        <a href="{{ route('products.index') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                            </svg>
+                            <span class="text-xs font-semibold mt-1.5">Products</span>
+                        </a>
+                        <a href="{{ route('branch-stocks.index') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72" />
+                            </svg>
+                            <span class="text-xs font-semibold mt-1.5">Branch Stock</span>
+                        </a>
+                        <a href="{{ route('shifts.index') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                            <span class="text-xs font-semibold mt-1.5">Shifts</span>
+                        </a>
+                        <a href="{{ route('suppliers.index') }}" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-center transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                            </svg>
+                            <span class="text-xs font-semibold mt-1.5">Suppliers</span>
+                        </a>
                     </div>
                 </div>
-                <div class="stock-legend">
-                    @if ($branchStocks->previousPageUrl())
-                        <a href="{{ $branchStocks->previousPageUrl() }}" aria-label="Previous products" title="Previous products">&larr;</a>
-                    @endif
-                    <span>Quantity on Hand</span><span>Reorder Level</span>
-                    @if ($branchStocks->nextPageUrl())
-                        <a href="{{ $branchStocks->nextPageUrl() }}" aria-label="Next products" title="Next products">&rarr;</a>
-                    @endif
+            </div>
+
+            {{-- Summary Cards (#152821 Section Border) --}}
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Organizations</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['organizations'] }}</div>
                 </div>
-            </section>
-            <section class="dashboard-panel">
-                <div class="panel-heading">
-                    <h3>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8Z"/></svg>
-                        Transactions by Type
-                    </h3>
-                    <select name="period" aria-label="Transaction period" onchange="this.form.requestSubmit()">
-                        @foreach ($periods as $key => $label)
-                            <option value="{{ $key }}" @selected($period === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Products</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['products'] }}</div>
                 </div>
-                <div class="transaction-plot">
-                    <div class="transaction-ring">
-                        <canvas id="transactionTypesChart" aria-hidden="true"></canvas>
-                        <div><strong>{{ number_format($transactionChart['total']) }}</strong>Total</div>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Branch Stocks</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['branch_stocks'] }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Shifts</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['shifts'] }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Transactions</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['transactions'] }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-4 border border-[#152821]/20 border-t-4 border-t-[#152821]">
+                    <div class="text-xs font-bold text-gray-500 uppercase">Audit Logs</div>
+                    <div class="mt-1 text-2xl font-extrabold text-[#152821]">{{ $stats['audit_logs'] }}</div>
+                </div>
+            </div>
+
+            {{-- Chart.js Analytics --}}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-6 border border-emerald-100">
+                    <h3 class="text-base font-bold text-gray-900 mb-4">Branch Stock Levels vs Reorder Point</h3>
+                    <div class="relative h-72">
+                        <canvas id="stockLevelsChart"></canvas>
                     </div>
-                    <dl class="transaction-legend">
-                        @forelse ($transactionChart['labels'] as $index => $label)
-                            @php($count = $transactionChart['counts'][$index])
-                            <div style="--swatch: {{ $transactionChart['colors'][$index] }}">
-                                <dt>{{ $label }}</dt>
-                                <dd title="{{ $count }} transactions">{{ round($count * 100 / $transactionChart['total'], 1) }}%</dd>
-                            </div>
-                        @empty
-                            <div>No transactions in this period.</div>
-                        @endforelse
-                    </dl>
                 </div>
-            </section>
-        </form>
+                <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-6 border border-emerald-100">
+                    <h3 class="text-base font-bold text-gray-900 mb-4">Transactions by Type</h3>
+                    <div class="relative h-72">
+                        <canvas id="transactionTypesChart"></canvas>
+                    </div>
+                </div>
+            </div>
 
-        {{-- Recent Shifts --}}
-        <section class="dashboard-panel" id="shifts">
-            <div class="panel-heading">
-                <h3>
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
-                    {{ $showAllShifts ? 'All Shifts' : 'Recent Shifts' }}
-                </h3>
-                <a class="shift-toggle" href="{{ request()->fullUrlWithQuery(['all_shifts' => $showAllShifts ? null : 1, 'shift_page' => null]) }}#shifts">
-                    {{ $showAllShifts ? 'Show Recent' : 'View All' }} <span aria-hidden="true">&rarr;</span>
-                </a>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-4 py-2 text-left">Shift #</th>
-                            <th class="px-4 py-2 text-left">Branch</th>
-                            <th class="px-4 py-2 text-left">Operator</th>
-                            <th class="px-4 py-2 text-left">Reviewed By</th>
-                            <th class="px-4 py-2 text-left">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse($recentShifts as $shift)
+            {{-- Recent Shifts --}}
+            <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-6 border border-emerald-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-gray-900">Recent Shifts</h3>
+                    <a href="{{ route('shifts.index') }}" class="text-xs font-bold text-[#2D6A4F] hover:underline">View All Shifts &rarr;</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead>
                             <tr>
-                                <td class="px-4 py-2 font-medium text-gray-900">{{ $shift->shift_number }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $shift->branch?->name }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $shift->user?->name }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $shift->reviewer?->name ?? 'Pending Review' }}</td>
-                                <td class="px-4 py-2 text-gray-700"><span class="shift-status" data-status="{{ $shift->status }}">{{ ucfirst($shift->status) }}</span></td>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Shift #</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Branch</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Operator</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Reviewed By</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Status</th>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-3 text-gray-500">No shifts recorded yet.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @forelse($recentShifts as $shift)
+                                <tr>
+                                    <td class="px-4 py-2.5 font-semibold text-gray-900">{{ $shift->shift_number }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $shift->branch?->name }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $shift->user?->name }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $shift->reviewer?->name ?? 'Pending Review' }}</td>
+                                    <td class="px-4 py-2.5">
+                                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold {{ $shift->status === 'open' ? 'bg-emerald-100 text-[#1E4631]' : 'bg-gray-100 text-gray-700' }}">
+                                            {{ ucfirst($shift->status) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-3 text-gray-500">No shifts recorded yet.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
-            @if ($showAllShifts)
-                {{ $recentShifts->links() }}
-            @endif
-        </section>
 
-        <section class="dashboard-panel">
-            <div class="panel-heading">
-                <h3>
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg>
-                    Recent Transactions
-                </h3>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-4 py-2 text-left">Transaction #</th>
-                            <th class="px-4 py-2 text-left">Type</th>
-                            <th class="px-4 py-2 text-left">Shift</th>
-                            <th class="px-4 py-2 text-left">Supplier</th>
-                            <th class="px-4 py-2 text-left">Posted By</th>
-                            <th class="px-4 py-2 text-left">Items</th>
-                            <th class="px-4 py-2 text-left">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse($recentTransactions as $txn)
+            {{-- Recent Transactions --}}
+            <div class="bg-white overflow-hidden shadow-sm rounded-2xl p-6 border border-emerald-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-gray-900">Recent Transactions</h3>
+                    <a href="{{ route('transactions.index') }}" class="text-xs font-bold text-[#2D6A4F] hover:underline">View All Transactions &rarr;</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead>
                             <tr>
-                                <td class="px-4 py-2 font-medium text-gray-900">{{ $txn->transaction_number }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ ucwords(str_replace('_', ' ', $txn->transaction_type)) }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $txn->shift?->shift_number }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $txn->supplier?->name ?? '—' }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $txn->postedBy?->name ?? '—' }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ $txn->items_count }}</td>
-                                <td class="px-4 py-2 text-gray-700">{{ ucfirst($txn->status) }}</td>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Transaction #</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Type</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Shift</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Supplier</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Posted By</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Items</th>
+                                <th class="px-4 py-2.5 text-left text-xs font-bold uppercase">Status</th>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="px-4 py-3 text-gray-500">No transactions recorded yet.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @forelse($recentTransactions as $txn)
+                                <tr>
+                                    <td class="px-4 py-2.5 font-semibold text-gray-900">{{ $txn->transaction_number }}</td>
+                                    <td class="px-4 py-2.5">
+                                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold {{ $txn->transaction_type === 'sale' ? 'bg-emerald-100 text-[#152821]' : ($txn->transaction_type === 'stock_in' ? 'bg-emerald-200/70 text-[#152821]' : 'bg-gray-100 text-[#152821]') }}">
+                                            {{ ucwords(str_replace('_', ' ', $txn->transaction_type)) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $txn->shift?->shift_number }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $txn->supplier?->name ?? '—' }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $txn->postedBy?->name ?? '—' }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ $txn->items->count() }}</td>
+                                    <td class="px-4 py-2.5 text-gray-700">{{ ucfirst($txn->status) }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="px-4 py-3 text-gray-500">No transactions recorded yet.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </section>
+        </div>
     </div>
 
     @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if (typeof Chart === 'undefined') return;
+            const stockData = @json($stockChart);
+            const txnData = @json($transactionChart);
 
-            const dashboardStyle = getComputedStyle(document.querySelector('.dashboard'));
-            Chart.defaults.font.family = dashboardStyle.fontFamily;
-            Chart.defaults.font.size = parseFloat(dashboardStyle.fontSize);
-
-            const stock = {{ Js::from($stockChart) }};
-            const transactions = {{ Js::from($transactionChart) }};
-            const options = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 350 },
-            };
-
-            // Break long names at word boundaries, keeping full names and units in the tooltip.
-            function productLabel(name) {
-                const lines = [''];
-                for (const word of name.split(/\s+/)) {
-                    const last = lines.length - 1;
-                    if (lines[last] && lines[last].length + word.length > 11) lines.push(word);
-                    else lines[last] = (lines[last] + ' ' + word).trim();
-                }
-                return lines.slice(0, 2).map((line, i) =>
-                    line.length > 12 || (i === 1 && lines.length > 2) ? line.slice(0, 11) + '…' : line
-                );
-            }
-
-            if (stock.names.length) {
-                const ticks = {
-                    color: '#092648',
-                    font: context => ({
-                        size: Math.min(Chart.defaults.font.size, Math.max(10, context.chart.width / 42)),
-                        weight: 500,
-                    }),
-                };
-                new Chart(document.getElementById('stockLevelsChart'), {
+            const stockCtx = document.getElementById('stockLevelsChart');
+            if (stockCtx && typeof Chart !== 'undefined') {
+                new Chart(stockCtx, {
                     type: 'bar',
                     data: {
-                        labels: stock.names.map(productLabel),
+                        labels: stockData.labels,
                         datasets: [
-                            { label: 'Quantity on Hand', data: stock.quantities, backgroundColor: '#863300' },
-                            { label: 'Reorder Level', data: stock.reorderLevels, backgroundColor: '#ff8000' },
-                        ],
+                            {
+                                label: 'Quantity on Hand',
+                                data: stockData.quantities,
+                                backgroundColor: '#2D6A4F',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Reorder Level',
+                                data: stockData.reorderLevels,
+                                backgroundColor: '#74BE9C',
+                                borderRadius: 6
+                            }
+                        ]
                     },
                     options: {
-                        ...options,
-                        datasets: { bar: { borderRadius: 6, barPercentage: .97, categoryPercentage: .66 } },
-                        plugins: {
-                            ...options.plugins,
-                            tooltip: { callbacks: { title: items => stock.labels[items[0].dataIndex] } },
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                title: { display: true, text: 'Quantity', ...ticks },
-                                ticks: { ...ticks, maxTicksLimit: 5, padding: 8 },
-                                grid: { color: '#dce5f1', lineWidth: 1.5 },
-                            },
-                            x: {
-                                ticks: { ...ticks, maxRotation: 0, autoSkip: false, padding: 6 },
-                                grid: { display: false },
-                            },
-                        },
-                    },
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: { y: { beginAtZero: true } }
+                    }
                 });
             }
 
-            new Chart(document.getElementById('transactionTypesChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: transactions.total ? transactions.labels : ['No transactions'],
-                    datasets: [{
-                        data: transactions.total ? transactions.counts : [1],
-                        backgroundColor: transactions.total ? transactions.colors : ['#edf1f7'],
-                        borderWidth: 2,
-                    }],
-                },
-                options: {
-                    ...options,
-                    cutout: '56%',
-                    plugins: { ...options.plugins, tooltip: { enabled: transactions.total > 0 } },
-                },
-            });
+            const txnCtx = document.getElementById('transactionTypesChart');
+            if (txnCtx && typeof Chart !== 'undefined') {
+                new Chart(txnCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: txnData.labels,
+                        datasets: [{
+                            data: txnData.counts,
+                            backgroundColor: ['#152821', '#2D6A4F', '#5CA986', '#95D5B2'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
         });
     </script>
     @endpush

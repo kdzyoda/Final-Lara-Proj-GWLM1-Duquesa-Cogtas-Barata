@@ -19,9 +19,9 @@ class OperationsSeeder extends Seeder
         $ampBranch = Organization::where('code', 'BR-AMP')->firstOrFail();
         $supplier = Organization::where('code', 'SUP-ROAST')->firstOrFail();
 
-        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
-        $manager = User::where('email', 'manager@paddlerscoffee.test')->firstOrFail();
-        $cashier = User::where('email', 'cashier@paddlerscoffee.test')->firstOrFail();
+        $admin = User::where('email', 'admin@inventorysales.test')->firstOrFail();
+        $manager = User::where('email', 'manager@inventorysales.test')->firstOrFail();
+        $cashier = User::where('email', 'cashier@inventorysales.test')->firstOrFail();
 
         $shiftMain = Shift::updateOrCreate(
             ['shift_number' => 'SHF-20261224-001'],
