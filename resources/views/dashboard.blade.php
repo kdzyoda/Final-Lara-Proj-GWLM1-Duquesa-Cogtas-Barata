@@ -3,7 +3,7 @@
         <div class="dashboard-banner">
             <div>
                 <h2>{{ __('Multi-Branch Inventory & Sales Dashboard') }}</h2>
-                <p>
+                <p class="text-sm">
                     Welcome, {{ $user->name }} &middot;
                     <span>{{ $user->role }}</span>
                     &middot; Branch: {{ $user->branch?->name ?? 'Unassigned' }}
@@ -36,7 +36,7 @@
         </div>
     </x-slot>
 
-    <div class="dashboard">
+    <div class="dashboard text-sm">
         <dl class="dashboard-metrics">
             @foreach ($stats as $key => $value)
                 <div class="metric metric-{{ $key }}">
@@ -155,11 +155,11 @@
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Shift #</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Branch</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Operator</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Reviewed By</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                            <th class="px-4 py-2 text-left">Shift #</th>
+                            <th class="px-4 py-2 text-left">Branch</th>
+                            <th class="px-4 py-2 text-left">Operator</th>
+                            <th class="px-4 py-2 text-left">Reviewed By</th>
+                            <th class="px-4 py-2 text-left">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -193,13 +193,13 @@
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Transaction #</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Shift</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Supplier</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Posted By</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Items</th>
-                            <th class="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                            <th class="px-4 py-2 text-left">Transaction #</th>
+                            <th class="px-4 py-2 text-left">Type</th>
+                            <th class="px-4 py-2 text-left">Shift</th>
+                            <th class="px-4 py-2 text-left">Supplier</th>
+                            <th class="px-4 py-2 text-left">Posted By</th>
+                            <th class="px-4 py-2 text-left">Items</th>
+                            <th class="px-4 py-2 text-left">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -223,11 +223,14 @@
     </div>
 
     @push('scripts')
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:700,800&display=swap">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof Chart === 'undefined') return;
+
+            const dashboardStyle = getComputedStyle(document.querySelector('.dashboard'));
+            Chart.defaults.font.family = dashboardStyle.fontFamily;
+            Chart.defaults.font.size = parseFloat(dashboardStyle.fontSize);
 
             const stock = {{ Js::from($stockChart) }};
             const transactions = {{ Js::from($transactionChart) }};
@@ -255,9 +258,8 @@
                 const ticks = {
                     color: '#092648',
                     font: context => ({
-                        family: 'Figtree, Segoe UI, sans-serif',
-                        size: Math.min(16, Math.max(10, context.chart.width / 42)),
-                        weight: 'bold',
+                        size: Math.min(Chart.defaults.font.size, Math.max(10, context.chart.width / 42)),
+                        weight: 500,
                     }),
                 };
                 new Chart(document.getElementById('stockLevelsChart'), {

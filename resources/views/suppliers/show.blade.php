@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800">Supplier Details</h2>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div class="store-page record-details max-w-3xl space-y-5">
         <a href="{{ route('suppliers.index') }}" class="text-sm font-medium text-indigo-700 hover:underline">
             &larr; Back to Suppliers
         </a>

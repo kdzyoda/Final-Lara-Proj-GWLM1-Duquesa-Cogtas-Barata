@@ -15,10 +15,14 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $request->string('search')->trim()->value();
+        // Inactive categories can still have existing products in the catalog.
+        $categories = Category::orderBy('name')->get(['id', 'name']);
+        $categoryId = $categories->find($request->integer('category_id'))?->id;
 
         $products = Product::query()
             ->with(['category', 'unit'])
             ->withExists(['branchStocks', 'transactionItems'])
+            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->whereLike('name', "%{$search}%")
@@ -30,7 +34,7 @@ class ProductController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        return view('products.index', compact('products', 'search'));
+        return view('products.index', compact('products', 'search', 'categories', 'categoryId'));
     }
 
     public function create()

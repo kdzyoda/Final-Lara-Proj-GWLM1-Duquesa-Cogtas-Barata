@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <h2>Products</h2>
-        <p>Manage and maintain your product inventory.</p>
+        <p class="text-sm">Manage and maintain your product inventory.</p>
     </x-slot>
 
     <div class="product-catalog">
         <form method="GET" action="{{ route('products.index') }}" class="product-toolbar" role="search">
             @can('delete-records')
-                <a href="{{ route('products.create') }}" class="product-add">+ Add Product</a>
+                <a href="{{ route('products.create') }}" class="product-add text-sm font-medium">+ Add Product</a>
             @endcan
 
             <label for="product-search" class="sr-only">Search by product name, SKU or category</label>
@@ -27,7 +27,7 @@
         </form>
 
         <div class="product-table">
-            <table aria-label="Product inventory">
+            <table class="text-sm" aria-label="Product inventory">
                 <thead>
                     <tr>
                         <th scope="col">SKU</th>
@@ -72,8 +72,4 @@
 
         {{ $products->onEachSide(1)->links() }}
     </div>
-
-    @push('scripts')
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:700,800&display=swap">
-    @endpush
 </x-app-layout>

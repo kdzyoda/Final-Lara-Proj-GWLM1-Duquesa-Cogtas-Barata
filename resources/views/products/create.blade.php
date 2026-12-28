@@ -30,7 +30,7 @@
                 'selling_price' => ['Selling Price', 'Enter selling price'],
             ] as $field => [$label, $placeholder])
                 <div>
-                    <label for="{{ $field }}">{{ $label }}</label>
+                    <label class="text-sm font-medium text-gray-700" for="{{ $field }}">{{ $label }}</label>
                     <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field) }}"
                            placeholder="{{ $placeholder }}" required
                            @if ($field === 'selling_price')
@@ -62,8 +62,4 @@
             </button>
         </div>
     </form>
-
-    @push('scripts')
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:700,800&display=swap">
-    @endpush
 </x-app-layout>

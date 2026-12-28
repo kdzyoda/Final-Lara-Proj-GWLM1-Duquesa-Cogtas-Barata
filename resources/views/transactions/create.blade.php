@@ -1,10 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">New Transaction</h2>
+        <h2 class="font-semibold text-xl text-gray-800">{{ $transaction->exists ? 'Edit Transaction' : 'New Transaction' }}</h2>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto py-6 px-4">
-        <form method="POST" action="{{ $transaction->exists ? route('transactions.update', $transaction) : route('transactions.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4">
+    <div class="store-page store-editor">
+        <form method="POST" action="{{ $transaction->exists ? route('transactions.update', $transaction) : route('transactions.store') }}" class="store-form bg-white shadow-sm p-6 space-y-4">
+            <x-form-heading>{{ $transaction->exists ? 'Edit Transaction' : 'New Transaction' }}</x-form-heading>
             @csrf
             @if ($transaction->exists)
                 @method('PUT')
@@ -39,8 +40,8 @@
 
             <div id="items" class="space-y-2">
                 @foreach (old('items', $transaction->exists ? $transaction->items->toArray() : [['product_id' => '', 'quantity' => 1]]) as $i => $item)
-                    <div class="item-row flex gap-2 items-center">
-                        <select name="items[{{ $i }}][product_id]" class="product flex-1 rounded-md border-gray-300">
+                    <div class="item-row">
+                        <select aria-label="Product" name="items[{{ $i }}][product_id]" class="product rounded-md border-gray-300">
                             <option value="">Select a product</option>
                             @foreach ($products as $product)
                                 <option value="{{ $product->id }}" data-price="{{ $product->selling_price }}"
@@ -49,9 +50,9 @@
                                 </option>
                             @endforeach
                         </select>
-                        <input type="number" name="items[{{ $i }}][quantity]" min="1"
-                               value="{{ $item['quantity'] ?? 1 }}" class="quantity w-24 rounded-md border-gray-300">
-                        <span class="subtotal w-28 text-right">₱0.00</span>
+                        <input type="number" aria-label="Quantity" name="items[{{ $i }}][quantity]" min="1"
+                               value="{{ $item['quantity'] ?? 1 }}" class="quantity rounded-md border-gray-300">
+                        <span class="subtotal text-right">₱0.00</span>
                         <button type="button" class="remove text-red-600">Remove</button>
                     </div>
                 @endforeach

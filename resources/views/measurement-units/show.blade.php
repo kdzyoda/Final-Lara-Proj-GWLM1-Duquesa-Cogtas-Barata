@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800">Measurement Unit Details</h2>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+    <div class="store-page record-details max-w-3xl space-y-5">
         <a href="{{ route('measurement-units.index') }}" class="text-sm text-indigo-700 hover:underline">&larr; Back to Units</a>
         <section class="bg-white rounded-lg shadow-sm">
             <div class="flex flex-wrap justify-between items-center gap-3 p-6">

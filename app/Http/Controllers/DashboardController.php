@@ -27,40 +27,80 @@ class DashboardController extends Controller
             'audit_logs' => AuditLog::count(),
         ];
 
-        $branchStocks = $stockQuery->with(['branch', 'product.unit'])
-            ->orderBy('branch_id')
-            ->limit(10)
-            ->get();
+        $branches = Organization::whereIn('id', (clone $stockQuery)->select('branch_id'))
+            ->orderBy('name')->get(['id', 'name', 'code']);
+        $branch = $branches->find($request->integer('branch_id'));
+        $branchCode = $branch?->code ?? ($branches->count() === 1 ? $branches->first()->code : 'All Branches');
 
-        $recentShifts = Shift::with(['branch', 'user', 'reviewer'])
-            ->latest()
-            ->limit(5)
-            ->get();
+        // Each product has one unit. Sum both measures over the same visible branches.
+        $branchStocks = $stockQuery->when($branch, fn ($query) => $query->where('branch_id', $branch->id))
+            ->selectRaw('product_id, SUM(quantity) AS quantity, SUM(reorder_level) AS reorder_level')
+            ->groupBy('product_id')
+            ->orderBy('product_id')
+            ->with('product.unit')
+            ->simplePaginate(5, ['*'], 'stock_page')
+            ->withQueryString();
 
-        $recentTransactions = Transaction::with(['shift.branch', 'supplier', 'postedBy', 'items.product'])
+        $showAllShifts = $request->boolean('all_shifts');
+        $shifts = Shift::with(['branch', 'user', 'reviewer'])->latest()->latest('id');
+        $recentShifts = $showAllShifts
+            ? $shifts->paginate(25, ['*'], 'shift_page')->withQueryString()->fragment('shifts')
+            : $shifts->limit(5)->get();
+
+        $recentTransactions = Transaction::with(['shift', 'supplier', 'postedBy'])
+            ->withCount('items')
             ->latest()
+            ->latest('id')
             ->limit(5)
             ->get();
 
         $stockChart = [
-            'labels' => $branchStocks->map(fn (BranchStock $stock) => $stock->product->name.' ('.$stock->branch->code.') · '.$stock->product->unit->abbreviation)->values(),
+            'labels' => $branchStocks->map(fn (BranchStock $stock) => $stock->product->name.' ('.$branchCode.') · '.$stock->product->unit->abbreviation)->values(),
+            'names' => $branchStocks->map(fn (BranchStock $stock) => $stock->product->name)->values(),
             'quantities' => $branchStocks->pluck('quantity')->values(),
             'reorderLevels' => $branchStocks->pluck('reorder_level')->values(),
         ];
 
-        $typeCounts = Transaction::all()
+        $periods = ['month' => 'This Month', 'week' => 'This Week', 'year' => 'This Year', 'all' => 'All Time'];
+        $period = $request->query('period', 'month');
+        if (! in_array($period, array_keys($periods), true)) {
+            $period = 'month';
+        }
+        $start = match ($period) {
+            'week' => now()->startOfWeek(),
+            'year' => now()->startOfYear(),
+            'all' => null,
+            default => now()->startOfMonth(),
+        };
+        $typeCounts = Transaction::query()
+            ->when($start, fn ($query) => $query->whereBetween('created_at', [$start, now()]))
+            ->selectRaw('transaction_type, COUNT(*) AS total')
             ->groupBy('transaction_type')
-            ->map->count();
+            ->orderByDesc('total')
+            ->orderBy('transaction_type')
+            ->pluck('total', 'transaction_type');
 
         $transactionChart = [
             'labels' => $typeCounts->keys()->map(fn (string $type) => ucwords(str_replace('_', ' ', $type)))->values(),
             'counts' => $typeCounts->values(),
+            'total' => $typeCounts->sum(),
+            'colors' => $typeCounts->keys()->map(fn ($type) => match ($type) {
+                'sale' => '#863300',
+                'stock_in' => '#ff8000',
+                'adjustment' => '#ffb200',
+                default => '#437ea6',
+            }),
         ];
 
         return view('dashboard', compact(
             'user',
             'stats',
             'branchStocks',
+            'branches',
+            'branch',
+            'periods',
+            'period',
+            'showAllShifts',
             'recentShifts',
             'recentTransactions',
             'stockChart',

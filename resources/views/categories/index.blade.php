@@ -3,7 +3,7 @@
         <div class="category-heading">
             <h2>{{ $deleted ? 'Deleted Categories' : 'Categories' }}</h2>
             @if ($isAdmin && ! $deleted)
-                <a href="{{ route('categories.create') }}" class="category-add">+ Add Category</a>
+                <a href="{{ route('categories.create') }}" class="category-add text-sm font-medium">+ Add Category</a>
             @endif
         </div>
     </x-slot>
@@ -26,7 +26,7 @@
                 <a href="{{ route('categories.index', $deleted ? ['deleted' => 1] : []) }}">Clear</a>
             </form>
             @if ($isAdmin)
-                <a class="category-archive" href="{{ route('categories.index', $deleted ? [] : ['deleted' => 1]) }}">
+                <a class="category-archive text-sm font-medium" href="{{ route('categories.index', $deleted ? [] : ['deleted' => 1]) }}">
                     @if ($deleted)
                         <span aria-hidden="true">&larr;</span> Back to Categories
                     @else
@@ -40,7 +40,7 @@
         </div>
 
         <div class="category-table">
-            <table aria-label="{{ $deleted ? 'Deleted categories' : 'Categories' }}">
+            <table class="text-sm" aria-label="{{ $deleted ? 'Deleted categories' : 'Categories' }}">
                 <thead>
                     <tr>
                         <th scope="col" class="category-number"><span aria-hidden="true">#</span><span class="sr-only">Row number</span></th>
@@ -108,8 +108,4 @@
         </div>
         {{ $categories->links() }}
     </div>
-
-    @push('scripts')
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:700,800&display=swap">
-    @endpush
 </x-app-layout>
