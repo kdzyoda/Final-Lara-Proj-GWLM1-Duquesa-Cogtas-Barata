@@ -127,34 +127,35 @@ body:has(nav) main { display:flow-root; }
 }
 
 /* Title banner */
-body:has(nav) header.bg-white { position:relative; top:1.25rem; overflow:hidden; margin:0 1.5rem 1.25rem; padding:.6rem 0; border-radius:1rem; background:linear-gradient(110deg,#1d4e89,#0e8fa8); box-shadow:0 8px 20px rgba(20,33,61,.25); }
-body:has(nav) header.bg-white::after { content:"🏪"; position:absolute; right:14rem; top:-1.2rem; font-size:7rem; opacity:.18; transform:rotate(-12deg); pointer-events:none; }
+body:has(nav) header.bg-white { position:relative; top:1.25rem; overflow:hidden; margin:0 1.5rem 1.25rem; padding:.6rem 0; border-radius:1rem; background:linear-gradient(110deg,#183123,#2D6A4F 58%,#489371); box-shadow:0 8px 20px rgba(17,34,24,.22); }
+body:has(nav) header.bg-white::after { content:none; }
 .min-h-screen > header.bg-white h2 {
     color: white;
     font-size: clamp(1.5rem, 1.75vw, 2rem);
     line-height: 1.25;
     font-weight: 700;
 }
-.min-h-screen > header.bg-white p { margin-top: .18rem; color: white; }
-body:has(nav) header.bg-white a[class], body:has(nav) header.bg-white button[class] { position:relative; z-index:1; background:#fff; color:#1d4e89; }
+.min-h-screen > header.bg-white p { margin-top: .18rem; color: #d1fae5; }
+body:has(nav) header.bg-white a[class], body:has(nav) header.bg-white button[class] { position:relative; z-index:1; background:#fff; color:#1E4631; }
 
 /* Cards */
-body:has(nav) main .bg-white.shadow, body:has(nav) main .bg-white.shadow-sm { border-radius:1rem; box-shadow:0 4px 16px rgba(20,33,61,.10); }
-.stock-filters > a { position:relative; overflow:hidden; border:0; background:linear-gradient(135deg,#0e8fa8,#155e75); }
-.stock-filters > a:nth-child(3n+2) { background:linear-gradient(135deg,#0f766e,#134e4a); }
-.stock-filters > a:nth-child(3n) { background:linear-gradient(135deg,#be123c,#881337); }
+body:has(nav) main .bg-white.shadow, body:has(nav) main .bg-white.shadow-sm { border-radius:1rem; box-shadow:0 4px 16px rgba(17,34,24,.08); }
+.stock-filters > a { position:relative; overflow:hidden; border:0; background:linear-gradient(135deg,#2D6A4F,#1E4631); }
+.stock-filters > a:nth-child(3n+2) { background:linear-gradient(135deg,#387D5E,#24553B); }
+.stock-filters > a:nth-child(3n) { background:linear-gradient(135deg,#489371,#2D6A4F); }
 .stock-filters > a * { color:#fff; }
 .stock-filters > a::after { content:""; position:absolute; right:-1.2rem; bottom:-1.6rem; width:5rem; height:5rem; border-radius:50%; background:rgba(255,255,255,.14); }
 
 /* Tables */
-body:has(nav) thead, body:has(nav) thead tr, body:has(nav) thead th { background:#14213d; }
-body:has(nav) thead th, body:has(nav) thead th a { color:#ffd166; }
-body:has(nav) tbody tr:nth-child(even) { background:#f8fafd; }
-body:has(nav) tbody tr:hover { background:#eaf4f8; }
+body:has(nav) thead, body:has(nav) thead tr, body:has(nav) thead th { background:#183123; }
+body:has(nav) thead th, body:has(nav) thead th a { color:#d1fae5; }
+body:has(nav) tbody tr:nth-child(even) { background:#f6faf7; }
+body:has(nav) tbody tr:hover { background:#e8f5ee; }
 
 /* Buttons and links */
-body:has(nav) main .bg-gray-800, body:has(nav) main .bg-gray-700, body:has(nav) main .bg-indigo-600 { background:#0b7285; border-color:transparent; }
-body:has(nav) main .text-indigo-600, body:has(nav) main .text-indigo-700, body:has(nav) main .text-indigo-800 { color:#0b7285; }
+body:has(nav) main .bg-gray-800, body:has(nav) main .bg-gray-700, body:has(nav) main .bg-indigo-600 { background:#2D6A4F; border-color:transparent; }
+body:has(nav) main .bg-gray-800:hover, body:has(nav) main .bg-gray-700:hover, body:has(nav) main .bg-indigo-600:hover { background:#1E4631; }
+body:has(nav) main .text-indigo-600, body:has(nav) main .text-indigo-700, body:has(nav) main .text-indigo-800 { color:#2D6A4F; }
 
 /* Dashboard only */
 body:has(.dashboard) {
@@ -1194,4 +1195,42 @@ body:has(nav) main .store-page .bg-gray-800:hover { background: #07596a; }
     .form-heading svg { width: 2rem; }
     .store-filters select { flex-basis: 100%; }
     .stock-filters > a { padding-inline: .7rem; }
+}
+
+
+/* Unified Green Palette Overrides Across All Pages */
+body:has(nav) header.bg-white,
+body:has(.dashboard) header.bg-white,
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white,
+body:has(.product-create) header.bg-white,
+body:has(.category-catalog) header.bg-white {
+    background: linear-gradient(110deg, #183123 0%, #2D6A4F 58%, #489371 100%) !important;
+    box-shadow: 0 8px 22px rgba(17, 34, 24, 0.2) !important;
+}
+body:has(nav) header.bg-white::after,
+body:has(.product-catalog, .product-create, .category-catalog, .store-page) header.bg-white::after {
+    content: none !important;
+}
+body:has(nav) header.bg-white h2,
+body:has(nav) header.bg-white p {
+    color: #ffffff !important;
+}
+body:has(nav) thead,
+body:has(nav) thead tr,
+body:has(nav) thead th {
+    background: #183123 !important;
+}
+body:has(nav) thead th,
+body:has(nav) thead th a {
+    color: #d1fae5 !important;
+}
+body:has(nav) main .bg-gray-800,
+body:has(nav) main .bg-gray-700,
+body:has(nav) main .bg-indigo-600 {
+    background: #2D6A4F !important;
+}
+body:has(nav) main .bg-gray-800:hover,
+body:has(nav) main .bg-gray-700:hover,
+body:has(nav) main .bg-indigo-600:hover {
+    background: #1E4631 !important;
 }

@@ -15,7 +15,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center px-4 py-8 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center px-4 py-8 bg-gradient-to-br from-[#183123] via-[#2D6A4F] to-[#387D5E]">
             <div class="flex flex-col items-center text-center mb-6">
                 <a href="/" class="transition-transform hover:scale-105">
                     <x-application-logo class="w-16 h-16 shadow-lg rounded-2xl" />
