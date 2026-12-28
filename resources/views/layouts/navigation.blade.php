@@ -30,6 +30,12 @@
                     <x-nav-link :href="route('branch-stocks.index')" :active="request()->routeIs('branch-stocks.*')">
                         Branch Stock
                     </x-nav-link>
+                    <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                        Transactions
+                    </x-nav-link>
+                    <x-nav-link :href="route('shifts.index')" :active="request()->routeIs('shifts.*')">
+                        Shifts
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -99,6 +105,12 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('branch-stocks.index')" :active="request()->routeIs('branch-stocks.*')">
                 Branch Stock
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                Transactions
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('shifts.index')" :active="request()->routeIs('shifts.*')">
+                Shifts
             </x-responsive-nav-link>
         </div>
 
