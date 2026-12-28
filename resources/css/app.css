@@ -2,15 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Store theme: signed-in pages only (the login page has no <nav>) */
-body:has(nav) .min-h-screen { display:flow-root; background:#f2f5fa; }
+/* Store theme: 7-Eleven Ampayon 24/7 Retail UI */
+body:has(nav) .min-h-screen { display:flow-root; background:#f3f8f5; }
 body:has(nav) main { display:flow-root; }
 
 /* Shared navigation on desktop and mobile */
 .min-h-screen > nav.bg-white {
     font-family: Figtree, "Segoe UI", sans-serif;
-    background: linear-gradient(170deg, #082549, #031a39 60%, #062144);
-    box-shadow: 3px 0 14px #031a3912;
+    background: linear-gradient(175deg, #00703C, #004E2A 65%, #003D21);
+    box-shadow: 3px 0 18px #003D2126;
+    border-top: 4px solid #F37021;
 }
 .min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button) {
     display: flex;
@@ -25,15 +26,16 @@ body:has(nav) main { display:flow-root; }
 .min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a) {
     padding: clamp(.6rem, .74vw, .875rem) .875rem;
     border: 0;
-    border-radius: .65rem;
+    border-radius: .75rem;
 }
-.min-h-screen > nav.bg-white .border-t .font-medium { color: #c9d4ea; }
-.min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button):hover { background-color: #ffffff15; }
+.min-h-screen > nav.bg-white .border-t .font-medium { color: #d1fae5; }
+.min-h-screen > nav.bg-white :is(a.inline-flex, .space-y-1 a, button):hover { background-color: #ffffff1a; }
 .min-h-screen > nav.bg-white a.border-indigo-400 {
-    background: linear-gradient(110deg, #007eac, #00759e);
+    background: linear-gradient(110deg, #F37021, #E05A12);
+    box-shadow: 0 4px 12px #F3702140;
 }
 .min-h-screen > nav.bg-white :is(a, button):focus-visible {
-    outline: 2px solid #ffc73a;
+    outline: 2px solid #FBBF24;
     outline-offset: 2px;
 }
 .min-h-screen > nav.bg-white .shrink-0 svg {
