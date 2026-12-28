@@ -63,7 +63,7 @@ return new class extends Migration
         Schema::withoutForeignKeyConstraints(function () use ($change) {
             DB::transaction(function () use ($change) {
                 $change();
-                if (DB::select('PRAGMA foreign_key_check')) {
+                if (DB::table('pragma_foreign_key_check')->exists()) {
                     throw new RuntimeException('Unit migration would leave broken references.');
                 }
             });
