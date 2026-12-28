@@ -62,6 +62,6 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         return redirect(route('dashboard', absolute: false))
-            ->with('success', 'Account created! Welcome to Paddler\'s Coffee Hauz.');
+            ->with('success', 'Account created! Welcome to the Multi-Branch Inventory & Sales System.');
     }
 }

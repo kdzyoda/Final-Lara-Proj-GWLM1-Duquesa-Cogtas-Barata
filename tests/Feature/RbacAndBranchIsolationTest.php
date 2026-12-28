@@ -18,7 +18,7 @@ class RbacAndBranchIsolationTest extends TestCase
     {
         $this->seed();
 
-        $cashier = User::where('email', 'cashier@paddlerscoffee.test')->firstOrFail();
+        $cashier = User::where('email', 'cashier@inventorysales.test')->firstOrFail();
         $txn = Transaction::firstOrFail();
         $shift = Shift::firstOrFail();
         $note = TransactionNote::firstOrFail();
@@ -41,7 +41,7 @@ class RbacAndBranchIsolationTest extends TestCase
         $mainBranch = Organization::where('code', 'BR-MAIN')->firstOrFail();
         $ampBranch = Organization::where('code', 'BR-AMP')->firstOrFail();
 
-        $cashierAmp = User::where('email', 'cashier@paddlerscoffee.test')->firstOrFail();
+        $cashierAmp = User::where('email', 'cashier@inventorysales.test')->firstOrFail();
         $this->assertSame($ampBranch->id, $cashierAmp->branch_id);
 
         $mainShift = Shift::where('branch_id', $mainBranch->id)->firstOrFail();
@@ -63,7 +63,7 @@ class RbacAndBranchIsolationTest extends TestCase
             ->assertDontSee($mainTxn->transaction_number);
 
         // Admin can view both branches
-        $admin = User::where('email', 'admin@paddlerscoffee.test')->firstOrFail();
+        $admin = User::where('email', 'admin@inventorysales.test')->firstOrFail();
         $this->actingAs($admin)->get("/transactions/{$mainTxn->id}")->assertOk();
         $this->actingAs($admin)->get("/transactions/{$ampTxn->id}")->assertOk();
     }
