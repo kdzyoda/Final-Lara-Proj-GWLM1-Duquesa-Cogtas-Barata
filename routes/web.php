@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     Route::get('/transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::patch('/transactions/{transaction}/void', [TransactionController::class, 'void'])->middleware('admin')->name('transactions.void');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->middleware('admin')->name('transactions.destroy');
     Route::get('/shifts', [ShiftController::class, 'index'])->name('shifts.index');
     Route::post('/shifts', [ShiftController::class, 'store'])->name('shifts.store');

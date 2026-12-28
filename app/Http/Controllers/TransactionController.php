@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Transaction;
 use App\Models\Product;
 use App\Models\Shift;
@@ -82,6 +83,7 @@ class TransactionController extends Controller
 
         $this->applyStock($transaction);
         $this->checkStock();
+        $this->audit($transaction, 'create');
         return $transaction;
     });
 
@@ -121,6 +123,7 @@ class TransactionController extends Controller
     ]);
 
     DB::transaction(function () use ($data, $transaction) {
+        abort_unless(Transaction::lockForUpdate()->findOrFail($transaction->id)->status === 'posted', 403);
         $this->applyStock($transaction, true); // Reverse stock for old items
         $oldPrices = $transaction->items()->pluck('unit_price', 'product_id');
 
@@ -141,6 +144,7 @@ class TransactionController extends Controller
         }
         $this->applyStock($transaction);
         $this->checkStock();
+        $this->audit($transaction, 'update');
     });
 
     return redirect()->route('transactions.show', $transaction)
@@ -153,16 +157,49 @@ class TransactionController extends Controller
         && $this->openShifts()->whereKey($transaction->shift_id)->exists();
     }
 
+    public function void(Transaction $transaction)
+    {
+        abort_unless($this->canModify($transaction), 403);
+
+        DB::transaction(function () use ($transaction) {
+            $locked = Transaction::lockForUpdate()->findOrFail($transaction->id);
+            abort_unless($locked->status === 'posted', 403);
+
+            $this->applyStock($locked, true);
+            $this->checkStock();
+            $locked->update(['status' => 'voided', 'voided_by' => request()->user()->id]);
+            $this->audit($locked, 'void');
+        });
+
+        return back()->with('success', 'Transaction voided.');
+    }
+
     public function destroy(Transaction $transaction)
     {
-    DB::transaction(function () use ($transaction) {
-        $this->applyStock($transaction, true);
-        $this->checkStock();
-        $transaction->delete();
-    });
+        // Only voided records can be deleted; their stock is already reversed
+        abort_unless($transaction->status === 'voided', 403);
 
-    return redirect()->route('transactions.index')
-        ->with('success', 'Transaction deleted successfully.');
+        DB::transaction(function () use ($transaction) {
+            $this->audit($transaction, 'delete');
+            $transaction->delete();
+        });
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Transaction deleted successfully.');
+    }
+
+    private function audit(Transaction $transaction, string $action): void
+    {
+        AuditLog::create([
+            'user_id' => request()->user()->id,
+            'branch_id' => $transaction->shift()->value('branch_id'),
+            'action' => $action,
+            'entity_type' => 'Transaction',
+            'entity_id' => $transaction->id,
+            'new_values' => $transaction->only('transaction_number', 'transaction_type', 'status'),
+            'request_id' => (string) Str::uuid(),
+            'outcome' => 'success',
+        ]);
     }
 
     private function applyStock(Transaction $transaction, bool $reverse = false): void
@@ -171,13 +208,14 @@ class TransactionController extends Controller
     $sign = $transaction->transaction_type === 'stock_in' ? 1 : -1;
     $sign = $reverse ? -$sign : $sign;
 
-    foreach ($transaction->items()->get() as $item) {
+    foreach ($transaction->items()->orderBy('product_id')->get() as $item) {
         $stock = BranchStock::firstOrCreate(
             ['branch_id' => $branchId, 'product_id' => $item->product_id],
             ['quantity' => 0]
         );
 
-        $stock->increment('quantity', $sign * $item->quantity);
+        // Lock the row so two sales can't change it at the same time
+        BranchStock::lockForUpdate()->find($stock->id)->increment('quantity', $sign * $item->quantity);
     }
     }
 

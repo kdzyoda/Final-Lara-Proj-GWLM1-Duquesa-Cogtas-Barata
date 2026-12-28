@@ -63,9 +63,12 @@
             <x-input-error :messages="$errors->get('note')" />
         </div>
 
-        <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
+        @if ($transaction->status === 'posted')
+            <a href="{{ route('transactions.edit', $transaction) }}" class="inline-block mr-4 text-indigo-600 hover:underline">Edit</a>
+        @endif
         <a href="{{ route('transactions.index') }}" class="text-indigo-600 hover:underline">← Back to list</a>
 
+        @if ($transaction->status === 'voided')
         @can('delete-records')
             <div x-data>
                 <x-danger-button type="button" x-on:click="$dispatch('open-modal', 'delete-transaction')">
@@ -87,6 +90,18 @@
                     </div>
                 </form>
             </x-modal>
+        @endcan
+        @endif
+
+        @can('delete-records')
+            @if ($transaction->status === 'posted')
+                <form method="POST" action="{{ route('transactions.void', $transaction) }}"
+                      onsubmit="return confirm('Void this transaction?')">
+                    @csrf
+                    @method('PATCH')
+                    <x-danger-button>Void</x-danger-button>
+                </form>
+            @endif
         @endcan
     </div>
 </x-app-layout>
