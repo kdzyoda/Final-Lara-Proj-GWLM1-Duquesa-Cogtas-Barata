@@ -74,6 +74,10 @@ class ShiftController extends Controller
 
     public function update(Request $request, Shift $shift)
     {
+        if ($shift->status === 'closed' && $shift->reviewed_by) {
+            return back()->with('error', 'Reviewed shifts cannot be changed.');
+        }
+
     $data = $request->validate([
         'status' => ['required', 'in:open,closed'],
     ]);
@@ -97,6 +101,10 @@ class ShiftController extends Controller
 
     public function destroy(Shift $shift)
     {
+        if ($shift->status === 'closed' && $shift->reviewed_by) {
+            return back()->with('error', 'Reviewed shifts cannot be changed.');
+        }
+
     // Deleting would also remove its transactions, so block it
     if ($shift->transactions()->exists()) {
         return back()->with('error', 'Cannot delete a shift that has transactions.');
