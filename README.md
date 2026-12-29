@@ -42,3 +42,72 @@ These safeguards aim to support accurate inventory monitoring, transparent sales
 ## Project Disclaimer
 
 This system is an independent academic prototype developed in partial fulfillment of the requirements for IT 110 GWLM1. It draws business inspiration from 7-Eleven convenience store operations and functional inspiration from CHEUJUTECH. It is not officially affiliated with, commissioned by, or endorsed by either organization. Demonstration records are simulated unless otherwise authorized.
+
+## Setup
+
+Requirements: PHP 8.2 or higher, Composer, Node.js, and MySQL (XAMPP works).
+
+1. Clone the repository and open the folder:
+   ```
+   git clone https://github.com/kdzyoda/Final-Lara-Proj-GWLM1-Duquesa-Cogtas-Barata.git
+   cd Final-Lara-Proj-GWLM1-Duquesa-Cogtas-Barata
+   ```
+2. Install PHP packages:
+   ```
+   composer install
+   ```
+3. Copy the environment file (on Mac or Linux, use `cp`):
+   ```
+   copy .env.example .env
+   ```
+4. Create a MySQL database named `mbisms_db`. In `.env`, set `DB_USERNAME` and `DB_PASSWORD` to your MySQL account. The XAMPP default is username `root` with an empty password.
+5. Generate the app key, then create and fill the tables:
+   ```
+   php artisan key:generate
+   php artisan migrate --seed
+   ```
+6. Install and start the front end. Keep this terminal open:
+   ```
+   npm install
+   npm run dev
+   ```
+7. In a second terminal, start the server:
+   ```
+   php artisan serve --port=8001
+   ```
+8. Open http://127.0.0.1:8001
+
+## Default Login Accounts
+
+These are demo accounts created by the seeder.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@inventorysales.test | password |
+| Staff (Manager) | manager@inventorysales.test | password |
+| Staff (Cashier) | cashier@inventorysales.test | password |
+
+## Entity Relationship Diagram
+
+![ERD](docs/database/ERD_v2.0.svg)
+
+## Screenshots
+
+### Login and Dashboard
+![Login](docs/screenshots/01-login.png)
+![Dashboard](docs/screenshots/02-dashboard.png)
+
+### Main Records Module
+![Products](docs/screenshots/03-products.png)
+![Add product](docs/screenshots/04-add-product.png)
+![Product details](docs/screenshots/05-product-details.png)
+![Delete confirmation](docs/screenshots/06-delete-product.png)
+![Categories](docs/screenshots/10-categories.png)
+![Units](docs/screenshots/11-units.png)
+![Suppliers](docs/screenshots/12-suppliers.png)
+![Branch stock](docs/screenshots/13-branch-stock.png)
+
+### Transaction Module
+![Transactions](docs/screenshots/07-transactions.png)
+![New transaction](docs/screenshots/08-new-transaction.png)
+![Shifts](docs/screenshots/09-shifts.png)
