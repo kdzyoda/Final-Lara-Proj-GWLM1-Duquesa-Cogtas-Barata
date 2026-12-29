@@ -62,7 +62,7 @@ class TransactionController extends Controller
         'items' => ['required', 'array', 'min:1'],
         'items.*.product_id' => ['required', 'distinct', 'exists:products,id'],
         'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:10000'],
-    ]);
+    ], $this->errorMessages());
 
     $transaction = DB::transaction(function () use ($data, $request) {
         $transaction = Transaction::create([
@@ -120,7 +120,7 @@ class TransactionController extends Controller
         'items' => ['required', 'array', 'min:1'],
         'items.*.product_id' => ['required', 'distinct', 'exists:products,id'],
         'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:10000'],
-    ]);
+    ], $this->errorMessages());
 
     DB::transaction(function () use ($data, $transaction) {
         abort_unless(Transaction::lockForUpdate()->findOrFail($transaction->id)->status === 'posted', 403);
@@ -230,4 +230,14 @@ class TransactionController extends Controller
     }
     }
 
+    private function errorMessages(): array
+    {
+        return [
+            'shift_id.required' => 'Please select a shift.',
+            'items.*.product_id.required' => 'Please select a product.',
+            'items.*.product_id.distinct' => 'Each product can only be added once.',
+            'items.*.quantity.required' => 'Please enter a quantity.',
+            'items.*.quantity.gt' => 'Quantity must be more than 0.',
+        ];
+    }
 }
