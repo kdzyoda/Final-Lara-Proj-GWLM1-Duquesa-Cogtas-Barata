@@ -32,10 +32,15 @@ class DashboardController extends Controller
         $branch = $branches->find($request->integer('branch_id'));
         $branchCode = $branch?->code ?? ($branches->count() === 1 ? $branches->first()->code : 'All Branches');
 
-        // Each product has one unit. Sum both measures over the same visible branches.
-        $branchStocks = $stockQuery->when($branch, fn ($query) => $query->where('branch_id', $branch->id))
-            ->selectRaw('product_id, SUM(quantity) AS quantity, SUM(reorder_level) AS reorder_level')
-            ->groupBy('product_id')
+        $chartStocks = fn ($query) => $query->visibleTo($user)
+            ->when($branch, fn ($query) => $query->where('branch_id', $branch->id));
+        $stockTotals = Product::query()->select('id as product_id')
+            ->whereHas('branchStocks', $chartStocks)
+            ->withSum(['branchStocks as quantity' => $chartStocks], 'quantity')
+            ->withSum(['branchStocks as reorder_level' => $chartStocks], 'reorder_level');
+
+        // Keep the BranchStock decimal casts and product relation on each paginated total.
+        $branchStocks = BranchStock::query()->fromSub($stockTotals, 'stock_totals')
             ->orderBy('product_id')
             ->with('product.unit')
             ->simplePaginate(5, ['*'], 'stock_page')
@@ -74,11 +79,12 @@ class DashboardController extends Controller
         };
         $typeCounts = Transaction::query()
             ->when($start, fn ($query) => $query->whereBetween('created_at', [$start, now()]))
-            ->selectRaw('transaction_type, COUNT(*) AS total')
-            ->groupBy('transaction_type')
-            ->orderByDesc('total')
-            ->orderBy('transaction_type')
-            ->pluck('total', 'transaction_type');
+            ->select('transaction_type')
+            ->cursor()
+            ->countBy('transaction_type')
+            ->collect()
+            ->sortKeys() // The stable count sort keeps tied types alphabetical.
+            ->sortDesc();
 
         $transactionChart = [
             'labels' => $typeCounts->keys()->map(fn (string $type) => ucwords(str_replace('_', ' ', $type)))->values(),

@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -42,11 +43,24 @@ class BranchStockController extends Controller
             $counts[$key] = (clone $query)->withStatus($key)->count();
         }
 
-        $stocks = $query->with(['branch', 'product.unit'])
-            ->when($status, fn ($query) => $query->withStatus($status))
-            ->orderByRaw('CASE WHEN quantity <= 0 THEN 0 WHEN quantity <= reorder_level THEN 1 ELSE 2 END')
-            ->orderBy('branch_id')->orderBy('product_id')
-            ->paginate(10)->withQueryString();
+        $priority = ['out' => 0, 'low' => 1, 'in' => 2];
+        $matches = $query->when($status, fn ($query) => $query->withStatus($status))
+            ->get()
+            ->sortBy(fn (BranchStock $stock) => [
+                $priority[$stock->stockStatus()],
+                $stock->branch_id,
+                $stock->product_id,
+            ]);
+
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = 10;
+        $stocks = (new LengthAwarePaginator(
+            $matches->forPage($page, $perPage)->values()->load(['branch', 'product.unit']),
+            $matches->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url()],
+        ))->withQueryString();
 
         return view('branch-stocks.index', compact(
             'stocks', 'counts', 'branches', 'branchId', 'search', 'status', 'isAdmin'
