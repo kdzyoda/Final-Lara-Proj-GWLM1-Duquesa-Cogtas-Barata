@@ -19,7 +19,7 @@
                 </ul>
             @endif
 
-            <label class="block">Type
+            <label class="block">Type <span class="text-red-600">*</span>
                 <select name="transaction_type" class="block w-full rounded-md border-gray-300">
                     @foreach (['sale' => 'Sale', 'stock_in' => 'Stock in', 'adjustment' => 'Adjustment'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('transaction_type', $transaction->transaction_type) === $value)>{{ $label }}</option>
@@ -27,7 +27,7 @@
                 </select>
             </label>
 
-            <label class="block">Shift / Branch
+            <label class="block">Shift / Branch <span class="text-red-600">*</span>
                 <select name="shift_id" class="block w-full rounded-md border-gray-300">
                     <option value="">Select a shift</option>
                     @foreach ($shifts as $shift)
@@ -38,6 +38,7 @@
                 </select>
             </label>
 
+            <p>Product and quantity <span class="text-red-600">*</span></p>
             <div id="items" class="space-y-2">
                 @foreach (old('items', $transaction->exists ? $transaction->items->toArray() : [['product_id' => '', 'quantity' => 1]]) as $i => $item)
                     <div class="item-row">
